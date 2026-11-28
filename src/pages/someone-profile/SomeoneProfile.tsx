@@ -106,7 +106,7 @@ export function SomeoneProfile() {
         <BackLink fallback={ROUTES.PROJECTS.RECRUITMENT} className={styles.headerLeft} />
 
         <section className={styles.title}>
-          Профиль студентика
+          Профиль студента
         </section>
 
         <section className={styles.profile}>
@@ -141,7 +141,7 @@ export function SomeoneProfile() {
       <div className={styles.mainContent}>
         <BackLink fallback={ROUTES.PROJECTS.RECRUITMENT} className={styles.headerLeft} />
         <section className={styles.title}>
-          Профиль студентика
+          Профиль студента
         </section>
         <section className={styles.profile}>
           <p style={{ padding: 24, color: 'var(--color-gray-600)' }}>Пользователь не найден</p>
@@ -155,7 +155,7 @@ export function SomeoneProfile() {
       <BackLink fallback={ROUTES.PROJECTS.RECRUITMENT} className={styles.headerLeft} />
 
       <section className={styles.title}>
-        Профиль студентика
+        Профиль студента
       </section>
 
       {/*<section className={styles.see}>*/}

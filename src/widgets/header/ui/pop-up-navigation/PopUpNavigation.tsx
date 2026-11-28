@@ -47,7 +47,7 @@ const getRoleSection = (roleType: UserSwitchableRole['type']): RoleSection => {
         title: 'Управление проектами',
         subSections: [
           { title: 'Все проекты', route: ROUTES.MANAGE.PROJECTS },
-          { title: 'Отклики и команда', route: ROUTES.MANAGE.PROJECTS },
+          { title: 'Отклики и команда', route: ROUTES.MANAGE.TEAMS },
           { title: 'Оценка участников', route: ROUTES.MANAGE.GRADES }
         ]
       }
@@ -100,7 +100,7 @@ export function PopUpNavigation() {
       {me ? (
         <Link to={ROUTES.PROFILE.BASE} className={clsx(styles.link, styles.header)}>
           <TeamUserCard
-            avatar={<Avatar fallbackType={'user'} size={'40px'} strokeColor={'white'} />}
+            avatar={<Avatar picture={me.profilePicture} fallbackType={'user'} size={'40px'} strokeColor={'white'} />}
             firstName={me.meta.firstName}
             lastName={me.meta.lastName}
             nameTextStyle={'ALS'}

@@ -56,7 +56,7 @@ export function ParticipatingProjectsPage() {
         </div>
       </div>
       <CompletedProjects
-        title="История откликов"
+        title="История проектов"
         switchComponent={
           <div className={styles.buttonList}>
             {Array.from({ length: myGrade }, (_, i) => (

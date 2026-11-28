@@ -48,7 +48,7 @@ export function SomeoneProfileHeader({user, links, highlight }: SomeoneProfileHe
 
       <div className={styles.mobileHeader}>
         <p className={styles.titleMobile}>
-          Профиль студентика
+          Профиль студента
         </p>
 
         {/*<button className={styles.seeMobile} onClick={onClickSee}>*/}
@@ -60,6 +60,7 @@ export function SomeoneProfileHeader({user, links, highlight }: SomeoneProfileHe
         <div className={styles.bioBlock}>
 
           <Avatar
+            picture={user.profilePicture}
             fallbackType={getAvatarRoleInfo(user?.roles)?.fallback || 'user'}
             size={'108px'}
             labelColor={'white'}
@@ -111,7 +112,7 @@ export function SomeoneProfileHeader({user, links, highlight }: SomeoneProfileHe
                       if (type === 'element') {
                         navigator.clipboard.writeText(link);
                       } else {
-                        const url = `https://${type === 'telegram' ? 't.me' : 'vk.ru'}/${link.slice(1, link.length)}`;
+                        const url = `https://${type === 'telegram' ? 't.me' : 'vk.ru'}/${link.replace(/^@/, '')}`;
                         window.open(url, '_blank', 'noopener, noreferrer');
                       }
                     }}
@@ -145,7 +146,7 @@ export function SomeoneProfileHeader({user, links, highlight }: SomeoneProfileHe
 
         {user.meta.interests && (
           <>
-            <p className={styles.footerTitle}>Мои интересы</p>
+            <p className={styles.footerTitle}>Интересы</p>
             <p className={styles.footerText}>{user.meta.interests}</p>
           </>
         )}

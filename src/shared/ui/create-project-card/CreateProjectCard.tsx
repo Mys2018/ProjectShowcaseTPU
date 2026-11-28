@@ -50,7 +50,7 @@ export function CreateProjectCard({type, onClick}: CreateProjectCardProps) {
         <div className={styles.header}>
           {typeProjectsLabel(type)}
           <p>
-            <span>{card?.courses}</span> курc
+            <span>{card?.courses}</span> курс
           </p>
         </div>
 

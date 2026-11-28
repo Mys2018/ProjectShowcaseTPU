@@ -17,6 +17,10 @@ export function ProjectActivitiesLayout() {
   const navigate = useNavigate()
 
   useEffect(() => {
+    if (location.pathname + location.hash === ROUTES.MODERATION.COMPLAINTS) {
+      navigate(ROUTES.MODERATION.PROJECTS, { replace: true })
+      return
+    }
     if (!location.hash) {
       if (location.pathname === ROUTES.ACTIVITY.BASE) {
         navigate(ROUTES.ACTIVITY.MY_PROJECTS, { replace: true })
@@ -27,6 +31,13 @@ export function ProjectActivitiesLayout() {
       }
     }
   }, [location.pathname, location.hash, navigate])
+
+  const pageTitle =
+    location.pathname === ROUTES.MANAGE.BASE
+      ? 'Управление проектами'
+      : location.pathname === ROUTES.MODERATION.BASE
+        ? 'Модерация'
+        : 'Проектная деятельность'
 
   const renderContent = () => {
     // Временно заглушка. Сюда нужно вставлять компоненты в зависимости от хэша.
@@ -49,10 +60,7 @@ export function ProjectActivitiesLayout() {
         return <ParticipantsGrading />
       case ROUTES.MODERATION.BASE:
       case ROUTES.MODERATION.PROJECTS:
-        return <ProjectModerationPage />
       case ROUTES.MODERATION.COMPLAINTS:
-        // Жалобы пока не реализованы — уводим на модерацию проектов.
-        navigate(ROUTES.MODERATION.PROJECTS, { replace: true })
         return <ProjectModerationPage />
       default:
         return location.hash
@@ -63,7 +71,7 @@ export function ProjectActivitiesLayout() {
     <div className={styles.wrapper}>
       <div className={styles.container}>
         <BackLink fallback={ROUTES.MAIN} className={styles.back} />
-        <h1 className={styles.title}>Проектная деятельность</h1>
+        <h1 className={styles.title}>{pageTitle}</h1>
 
         <div className={styles.tabsContainer}>
           <ProjectActivitiesTabs className={styles.tabs} />

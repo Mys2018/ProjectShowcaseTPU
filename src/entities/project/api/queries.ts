@@ -89,7 +89,8 @@ export const useProjectDraft = (enabled = true) => {
     queryKey: projectKeys.draft(),
     queryFn: () => projectApi.getDraft(),
     retry: false,
-    enabled
+    enabled,
+    staleTime: 60 * 1000
   })
 }
 

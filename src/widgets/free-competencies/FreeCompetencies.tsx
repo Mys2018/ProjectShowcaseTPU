@@ -441,7 +441,7 @@ export const FreeCompetencies = ({ roles, project }: FreeCompetenciesProps) => {
                 </InfoTooltip>
               ) : (
                 <InfoTooltip
-                  title="Заполните профиль для отлика на проект"
+                  title="Заполните профиль для отклика на проект"
                   body={[
                     {
                       text: [

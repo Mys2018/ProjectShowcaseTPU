@@ -30,6 +30,7 @@ export function ProjectModerationPage() {
   }, [searchParams, location.state])
 
   const canProjectBeChosen = (project: ProjectCardData) => project.status === 'Pending'
+  const hasPendingProjects = projects.some(canProjectBeChosen)
 
   const selectedProject = selectedProjectId ? projects.find(p => p.id === selectedProjectId) : null
   const activeProject =
@@ -82,7 +83,10 @@ export function ProjectModerationPage() {
         ) : activeProject ? (
           <ProjectModeration project={activeProject} />
         ) : (
-          <NoProjectsFallback title='Активного проекта пока нет' description='Выберите проект чтобы начать рассмотрение' />
+          <NoProjectsFallback
+            title={hasPendingProjects ? 'Активного проекта пока нет' : 'Нет проектов на модерации'}
+            description={hasPendingProjects ? 'Выберите проект, чтобы начать рассмотрение' : 'Все отправленные проекты уже проверены'}
+          />
         )}
       </main>
     </>

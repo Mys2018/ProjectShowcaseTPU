@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import styles from './InviteRow.module.css'
+import { InviteRowSkeleton } from './InviteRowSkeleton'
 import { Avatar, getAvatarRoleInfo, useUserById } from '@/entities/user'
 import { useProjectDetails } from '@/entities/project'
 import type { Application } from '@/entities/application/model/types'
@@ -22,8 +23,12 @@ export const InviteRow = ({
   const navigate = useNavigate()
 
   const projectId = application.projectId || (application as unknown as { projectID?: string }).projectID || ''
-  const { data: project } = useProjectDetails(projectId)
-  const { data: curator } = useUserById(project?.ownerId, Boolean(project?.ownerId))
+  const { data: project, isLoading: isProjectLoading } = useProjectDetails(projectId)
+  const { data: curator, isLoading: isCuratorLoading } = useUserById(project?.ownerId, Boolean(project?.ownerId))
+
+  if (isProjectLoading || (Boolean(project?.ownerId) && isCuratorLoading)) {
+    return <InviteRowSkeleton />
+  }
 
   const role = project?.roles?.find(
     (r) => r.roleId === application.roleID || r.roleTypeId === application.roleID

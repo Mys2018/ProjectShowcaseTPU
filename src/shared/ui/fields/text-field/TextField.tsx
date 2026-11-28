@@ -1,5 +1,5 @@
 import styles from './TextField.module.css'
-import { type ChangeEvent, useState } from "react";
+import { type ChangeEvent, useId, useState } from "react";
 import clsx from "clsx";
 
 type BigTextFieldProps = {
@@ -16,6 +16,7 @@ type BigTextFieldProps = {
 export const BigTextField = ({className, value, placeholder, maxLength, onChange, subtitle, validError, isBlink }: BigTextFieldProps) => {
 
   const [isFocused, setIsFocused] = useState(false);
+  const fieldId = useId();
 
   return (
     <div className={clsx(styles.textContainer, (validError ? styles.error : ''), (isBlink && 'blink-1'))}>
@@ -25,8 +26,9 @@ export const BigTextField = ({className, value, placeholder, maxLength, onChange
         </p>}
 
         <textarea
+          id={fieldId}
           className={clsx(className)}
-          name="text"
+          name={fieldId}
           value={value ?? ''}
           placeholder={placeholder}
           onChange={onChange}
@@ -54,6 +56,7 @@ type SmallTextFieldProps = {
 
 export const SmallTextField = ({ value, placeholder, maxLength, onChange, validError, subtitle, isBlink }: SmallTextFieldProps) => {
   const [isFocused, setIsFocused] = useState(false);
+  const fieldId = useId();
 
   return (
     <div className={clsx(styles.inputTextContainer, (validError ? styles.error : ''), isBlink && 'blink-1')}>
@@ -63,7 +66,8 @@ export const SmallTextField = ({ value, placeholder, maxLength, onChange, validE
         </p>}
 
         <input
-          name="text"
+          id={fieldId}
+          name={fieldId}
           value={value ?? ''}
           placeholder={placeholder}
           onChange={onChange}

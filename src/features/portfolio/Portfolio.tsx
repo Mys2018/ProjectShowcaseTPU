@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import styles from './Portfolio.module.css'
 import BackIcon from '@/shared/ui/icons/back.svg?react';
 import {useEffect, useState} from "react";
@@ -63,11 +64,12 @@ export function Portfolio({ readonly, firstValue }: PortfolioProps) {
           </p>
         )}
         <div className={styles.validContainer}>
-          <label className={isError ? styles.errorState : ''}>
+          <div className={clsx(styles.inputWrapper, isError && styles.errorState)}>
             <input
               name="portfolioLink"
               id="portfolioLink"
               type="url"
+              aria-label="Ссылка на портфолио"
               value={value}
               onChange={(e) => {
                 setValue(e.target.value);
@@ -106,7 +108,7 @@ export function Portfolio({ readonly, firstValue }: PortfolioProps) {
                 <BackIcon className={styles.backIcon} />
               </button>
             )}
-          </label>
+          </div>
 
           {isError && (
             <p className={styles.errorText}>

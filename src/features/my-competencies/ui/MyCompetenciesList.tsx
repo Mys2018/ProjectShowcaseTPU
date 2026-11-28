@@ -127,7 +127,7 @@ export function MyCompetenciesList({ savedSkills, readonly = false }: MyCompeten
   return (
     <div className={styles.mainContainer}>
       <div className={styles.bioContainer}>
-        {(!readonly || draftData.length > 0) && <h3>Мои навыки</h3>}
+        {(!readonly || draftData.length > 0) && <h3>{readonly ? 'Навыки' : 'Мои навыки'}</h3>}
         {(!isEditing && !readonly && draftData.length > 0) && (
           <button
             className={styles.editButton}

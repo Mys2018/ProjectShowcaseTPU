@@ -258,7 +258,7 @@ export function MyHoursModal({ isOpen, onClose, projectId, title, competency, de
         </div>
 
         <footer className={styles.footer}>
-          <p className={styles.total}>
+          <div className={styles.total}>
             Общий результат:
             <span className={styles.totalValue}>
               {isLoading ? (
@@ -270,7 +270,7 @@ export function MyHoursModal({ isOpen, onClose, projectId, title, competency, de
                 </>
               )}
             </span>
-          </p>
+          </div>
           <button type="button" className={styles.close} onClick={onClose}>
             Закрыть таблицу
           </button>

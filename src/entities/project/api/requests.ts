@@ -1,5 +1,6 @@
 /* eslint-disable fsd/no-cross-slice-dependency */
 /* eslint-disable fsd/forbidden-imports */
+import { isAxiosError } from 'axios'
 import type {
   ProjectCardData,
   ProjectsResponseDto,
@@ -28,9 +29,16 @@ export interface ProjectDraftResponse {
 }
 
 export const projectApi = {
-  getDraft: async (): Promise<ProjectDraftResponse> => {
-    const { data } = await api.get<ProjectDraftResponse>(ENDPOINTS.PROJECT_DRAFT)
-    return data
+  getDraft: async (): Promise<ProjectDraftResponse | null> => {
+    try {
+      const { data } = await api.get<ProjectDraftResponse>(ENDPOINTS.PROJECT_DRAFT)
+      return data
+    } catch (error) {
+      if (isAxiosError(error) && (error.response?.status === 422 || error.response?.status === 404)) {
+        return null
+      }
+      throw error
+    }
   },
 
   saveDraft: async (data: Record<string, unknown>): Promise<void> => {

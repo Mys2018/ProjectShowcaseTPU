@@ -4,6 +4,7 @@ import type { AuthStatusResponse, UpdateProfileMetaRequest } from './types'
 import type { AxiosError } from 'axios'
 import { queryKeys } from './queryKeys'
 import { getAuthStatus, getMe, getMyScores, getUserById, getUsers, updateProfileMeta } from './requests'
+import { useAuthStore } from '../model/store/useAuthStore'
 
 export const useAuthStatus = (enabled = true): UseQueryResult<AuthStatusResponse, AxiosError> => {
   return useQuery({
@@ -16,11 +17,12 @@ export const useAuthStatus = (enabled = true): UseQueryResult<AuthStatusResponse
 }
 
 export const useMe = (enabled = true): UseQueryResult<User, AxiosError> => {
+  const authStatus = useAuthStore((state) => state.status)
   return useQuery({
     queryKey: queryKeys.me(),
     queryFn: getMe,
     retry: false,
-    enabled,
+    enabled: enabled && authStatus === 'authenticated',
     // Infinity замораживал бы «меня» до F5: правки профиля из другой вкладки
     // или смена аватки в ЛК никогда бы не подхватились.
     staleTime: 5 * 60 * 1000,

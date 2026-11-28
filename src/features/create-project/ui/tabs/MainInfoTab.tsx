@@ -111,7 +111,7 @@ export function MainInfoTab({ form, stepErrors, partners, blinkFields, onEditTyp
               title={''}
               value={field.state.value}
               onChange={(e) => field.handleChange(e.target.value)}
-              placeholder={"Например: FinTrack — учёт финансов"}
+              placeholder={"Кратко опишите идею проекта, его цель и решаемую задачу"}
               maxLength={500}
               validError={getErrorMessage(field.state.meta.errors[0]) || stepErrors['meta.description']?.[0]}
               isBlink={blinkFields.includes('Описание')}

@@ -33,7 +33,7 @@
 
 }
 
-.body label{
+.inputWrapper {
   width: 100%;
   display: flex;
   justify-content: space-between;

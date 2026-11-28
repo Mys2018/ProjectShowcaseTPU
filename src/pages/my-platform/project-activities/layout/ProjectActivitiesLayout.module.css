@@ -87,18 +87,36 @@
     margin-top: calc(-1 * var(--header-mobile-h));
     height: calc(100% + var(--header-mobile-h));
     /* снизу — место под плавающую навигацию (56px + 14px отступ + зазор) */
-    padding: calc(50px + var(--header-mobile-h)) 20px 88px;
-    grid-template-rows: 48px auto auto;
+    padding: calc(24px + var(--header-mobile-h)) 16px 88px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 12px;
     align-content: start;
     overflow-y: auto;
+  }
+
+  .back,
+  .title,
+  .tabsContainer {
+    padding-inline: 0;
   }
 
   /* у вкладок собственный скролл — отключаем, иначе скроллеров станет два.
      Двойной класс — чтобы перебить стили вкладок, которые грузятся позже. */
   .container.container > * {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     height: auto;
     min-height: auto;
     overflow: visible;
+  }
+
+  .container.container > .tabsContainer {
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 }
 

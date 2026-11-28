@@ -10,7 +10,7 @@ export function NotFoundPage() {
     <div className={styles.container}>
       <h1 className={styles.title}>404</h1>
       <p className={styles.subtitle}>Страница не найдена</p>
-      <p className={styles.message}>Кажется мы ошиблись на счет тебя</p>
+      <p className={styles.message}>Кажется, мы ошиблись насчёт тебя</p>
       <FilledButton
         onClick={() => {
           navigate(ROUTES.MAIN, {replace: true})
