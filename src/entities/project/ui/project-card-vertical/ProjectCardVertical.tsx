@@ -35,7 +35,7 @@ export function ProjectCardVertical({ project, small, headerSlot, bodySlot, foot
               </div>
             </div>
           )}
-          <h3 className={styles.title}>{title}</h3>
+          <h3 className={styles.title} title={title}>{title}</h3>
           {bodySlot}
         </div>
         {footerSlot}

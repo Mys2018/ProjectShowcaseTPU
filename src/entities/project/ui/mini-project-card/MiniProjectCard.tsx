@@ -37,7 +37,7 @@ export const MiniProjectCard = ({project, type, headerSlot, className}: MiniProj
       )}
       <ProjectCardHeader className={styles.header} label={project.primaryTag.name} />
       <div className={styles.body}>
-        <p>
+        <p title={project.meta.title}>
           {project.meta.title}
         </p>
         <div className={styles.footer}>
