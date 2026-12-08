@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import styles from './MyPlatformPage.module.css'
 import { usePreferencesStore } from '@/entities/user'
-import { useCurrentCheckpoints, getDaysUntilCheckpoint, type Checkpoint } from '@/entities/checkpoint'
+import { useCurrentCheckpoints, getDaysUntilCheckpoint, isCheckpointPassed, type Checkpoint } from '@/entities/checkpoint'
 import { assertNever } from '@/shared/lib'
 import { Banner } from '@/shared/ui/banner'
 import { Callout } from '@/shared/ui/callout'
@@ -10,11 +10,20 @@ import { FilledButton } from '@/shared/ui/elements/buttons'
 import { ROUTES } from '@/shared/config'
 import { formatDaysLeft } from '@/shared/lib/date'
 
-const getBannerInfo = (
+export const getBannerStatus = (checkpoints: Checkpoint[] | undefined): 'recruiting' | 'in-progress' | 'ended' => {
+  if (!checkpoints || checkpoints.length === 0) return 'in-progress'
+  const firstCheckpoint = checkpoints[0]
+  const lastCheckpoint = checkpoints[checkpoints.length - 1]
+  if (!isCheckpointPassed(firstCheckpoint)) return 'recruiting'
+  if (isCheckpointPassed(lastCheckpoint)) return 'ended'
+  return 'in-progress'
+}
+
+export const getBannerInfo = (
   status: 'recruiting' | 'in-progress' | 'ended',
   checkpoints: Checkpoint[] | undefined
 ): { title: string; description?: string; badgeText?: ReactNode } => {
-  if (!checkpoints) {
+  if (!checkpoints || checkpoints.length === 0) {
     return {
       title: 'Добро пожаловать!'
     }
@@ -57,15 +66,13 @@ export function MyPlatformBanner({ children }: { children?: ReactElement }) {
   const preferredRoleType = usePreferencesStore(s => s.preferredRoleType)
   const { data: currentCheckpoint } = useCurrentCheckpoints()
   const checkpoints = currentCheckpoint?.checkpoints
-  const isRecruiting = checkpoints && checkpoints[0].deadline.getTime() < new Date().getTime()
-  const isEnded = checkpoints && checkpoints[checkpoints.length - 1].deadline.getTime() < new Date().getTime()
 
   switch (preferredRoleType) {
     case 'Student':
       return (
         <Banner
           className={styles.banner}
-          {...getBannerInfo(isRecruiting ? 'recruiting' : isEnded ? 'ended' : 'in-progress', checkpoints)}
+          {...getBannerInfo(getBannerStatus(checkpoints), checkpoints)}
           mainSlot={
             <FilledButton className={styles.button} textButton='Выбрать проекты' onClick={() => void navigate(ROUTES.PROJECTS.BASE)} />
           }
