@@ -11,7 +11,7 @@ import { getAvatarRoleInfo } from '@/entities/user';
 
 interface ProfileHeaderProps {
   data: User;
-  links: Messengers;
+  links?: Messengers;
 }
 
 export const ProfileHeader = ({ data, links }: ProfileHeaderProps) => {

@@ -53,6 +53,21 @@ describe('user payload mapping', () => {
       meta: { name: 'member@example.com' },
     })
   })
+
+  it('defaults meta.messengers to an empty object when missing', () => {
+    const dto = {
+      ...card,
+      meta: {
+        ...card.meta,
+        interests: '',
+        skills: [],
+        portfolioLink: '',
+      },
+      roles: { Student: studentRole },
+    } as unknown as UserDto
+
+    expect(mapUserDto(dto).meta.messengers).toEqual({})
+  })
 })
 
 describe('user roles', () => {

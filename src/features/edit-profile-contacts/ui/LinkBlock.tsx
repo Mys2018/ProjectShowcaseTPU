@@ -9,7 +9,7 @@ import { useUpdateProfileMeta, type Messengers, type MessengerType } from '@/ent
 import { useModalStore } from "@/shared/model";
 
 type LinkBlockProps = {
-  linksObj: Messengers
+  linksObj?: Messengers
 };
 
 const getLogo = (type: MessengerType, link?: string) => {
@@ -47,15 +47,15 @@ export const LinkBlock = ({ linksObj }: LinkBlockProps) => {
   const links: Array<{ type: MessengerType; link?: string }> = [
     {
       type: 'element',
-      link: linksObj.element
+      link: linksObj?.element
     },
     {
       type: 'telegram',
-      link: linksObj.telegram
+      link: linksObj?.telegram
     },
     {
       type: 'vk',
-      link: linksObj.vk
+      link: linksObj?.vk
     }
   ]
 
@@ -93,7 +93,7 @@ export const LinkBlock = ({ linksObj }: LinkBlockProps) => {
                 </button> : ''
             }
             {
-              link.link !== null ? (
+              link.link ? (
                 <div className={styles.innerContainerActive}>
                   {link.type && getLogo(link.type, link.link)}
                   <div className={styles.info}>

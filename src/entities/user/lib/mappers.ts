@@ -43,7 +43,7 @@ export const mapUserDto = (dto: UserDto): User => {
       interests: dto.meta?.interests || '',
       skills: dto.meta?.skills || [],
       experience: dto.meta?.experience,
-      messengers: dto.meta?.messengers,
+      messengers: dto.meta?.messengers ?? {},
       portfolioLink: dto.meta?.portfolioLink || ''
     },
     roles: mapRoles(dto.roles),
