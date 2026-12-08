@@ -2,33 +2,37 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMediaQuery } from 'usehooks-ts';
 import styles from './CreateProjectPage.module.css';
+import { toDraftSavePayload } from '../model/toDraftSavePayload';
 import BackIcon from '@/shared/ui/icons/back.svg?react';
-import { CreateProjectCard } from '@/shared/ui/create-project-card/CreateProjectCard.tsx';
-import { ProjectInfoStep } from '@/features/create-project/ui/ProjectInfoStep';
+import { CreateProjectCard } from './project-type-card/CreateProjectCard';
 import {
+  CreateProjectProgressWidget,
+  ProjectInfoStep,
   useProjectWizard,
-  calculateProjectWizardProgress,
+  mapProjectToDraftValues,
   type CreateProjectFormValues,
-  type WizardProgress,
 } from '@/features/create-project';
-import { useCreateProject, useProjectDetails, useSetProjectStatus } from '@/entities/project/api/queries';
-import { mapProjectToDraftValues } from '@/entities/draft';
-import type { CreateProjectRequestType, PrdMeta } from '@/entities/project/model/types';
 import {
   getProjectFormatTranslation,
+  useCreateProject,
+  useDeleteDraft,
+  useProjectDetails,
+  useProjectDraft,
   useProjectReview,
+  useSaveDraft,
+  useSetProjectStatus,
   useUpdateProject,
+  type CreateProjectRequestType,
+  type PrdMeta,
+  type ProjectDraftProgress,
 } from '@/entities/project';
 
-import { usePartners } from '@/entities/partner/api/queries';
-import { CreateProjectProgressWidget } from "@/shared/ui/create-project-progress-widget/CreateProjectProgressWidget.tsx";
-import { getSaveStatus } from "@/shared/constants/save-status-drafts/getSaveStatus.tsx";
-import { useProjectDraft, useSaveDraft, useDeleteDraft } from '@/entities/project/api/queries';
-import type { StatusType } from '@/shared/constants/save-status-drafts/getSaveStatus.tsx';
+import { usePartners } from '@/entities/partner';
+import { getSaveStatus, type StatusType } from './save-status/getSaveStatus';
 import { BackLink } from '@/shared/ui/back-link';
-import { DesktopOnlyStub } from '@/shared/ui';
+import { DesktopOnlyStub } from '@/shared/ui/desktop-only-stub';
 import { MOBILE_BREAKPOINT } from '@/shared/lib';
-import { ROUTES } from '@/shared';
+import { ROUTES } from '@/shared/config';
 import {useMe} from "@/entities/user";
 
 type PageStep = 'type-select' | 'fill';
@@ -40,12 +44,12 @@ interface CreateProjectWizardFormProps {
   initialDraft: (Partial<CreateProjectFormValues> & {
     currentStep?: number;
     highestStep?: number;
-    progress?: WizardProgress;
+    progress?: ProjectDraftProgress;
   }) | null;
   restoreValues?: (Partial<CreateProjectFormValues> & {
     currentStep?: number;
     highestStep?: number;
-    progress?: WizardProgress;
+    progress?: ProjectDraftProgress;
   }) | null;
   isDraftLoading?: boolean;
   editProjectId?: string | null;
@@ -138,9 +142,7 @@ function CreateProjectWizardForm({ isDraftMode, initialDraft, restoreValues, isD
 
   // Initialize previousValuesRef on mount with initial draft payload
   useEffect(() => {
-    const currentValues = form.state.values;
-    const progress = calculateProjectWizardProgress(currentValues);
-    const initialPayload = { ...currentValues, currentStep, highestStep, progress };
+    const initialPayload = toDraftSavePayload(form.state.values, currentStep, highestStep);
     previousValuesRef.current = JSON.stringify(initialPayload);
   }, []);
 
@@ -158,9 +160,7 @@ function CreateProjectWizardForm({ isDraftMode, initialDraft, restoreValues, isD
 
     const { form: curForm, currentStep: curStep, highestStep: curHighest } = latestDataRef.current;
 
-    const currentValues = curForm.state.values;
-    const progress = calculateProjectWizardProgress(currentValues);
-    const draftPayload = { ...currentValues, currentStep: curStep, highestStep: curHighest, progress };
+    const draftPayload = toDraftSavePayload(curForm.state.values, curStep, curHighest);
     const serialized = JSON.stringify(draftPayload);
 
     // Skip save if nothing changed
@@ -302,13 +302,10 @@ function CreateProjectWizardForm({ isDraftMode, initialDraft, restoreValues, isD
     setPageStep('fill');
   };
 
-  const handleDeleteDraft = () => {
-    // Save current state as draft and navigate back
-    const currentValues = form.state.values;
-    const progress = calculateProjectWizardProgress(currentValues);
-    const draftPayload = { ...currentValues, currentStep, highestStep, progress };
+  const handleSaveDraft = () => {
+    const draftPayload = toDraftSavePayload(form.state.values, currentStep, highestStep);
     saveDraft(draftPayload, {
-      onSuccess: () => navigate(-1),
+      onSuccess: () => { void navigate(-1); },
     });
   };
 
@@ -318,7 +315,7 @@ function CreateProjectWizardForm({ isDraftMode, initialDraft, restoreValues, isD
 
   if (pageStep === 'type-select') {
     return (
-      <main className={styles.mainContent}>
+      <div className={styles.mainContent}>
         <BackLink fallback={ROUTES.MAIN} className={styles.headerLeft} />
 
         <h1 className={styles.title}>{editProjectId ? 'Редактирование проекта' : 'Новый проект'}</h1>
@@ -338,7 +335,7 @@ function CreateProjectWizardForm({ isDraftMode, initialDraft, restoreValues, isD
             <CreateProjectCard type="Real" onClick={() => handleTypeSelect('Real')} />
           </div>
         </section>
-      </main>
+      </div>
     );
   }
 
@@ -346,7 +343,7 @@ function CreateProjectWizardForm({ isDraftMode, initialDraft, restoreValues, isD
 
   return (
     <div className={styles.formPageWrapper}>
-      <main className={styles.mainContent}>
+      <div className={styles.mainContent}>
         <div
           className={styles.headerLeft}
           onClick={() => {
@@ -389,7 +386,7 @@ function CreateProjectWizardForm({ isDraftMode, initialDraft, restoreValues, isD
             stepErrors={stepErrors}
             isPending={isPending}
             onSubmit={handleSubmit}
-            onDeleteDraft={handleDeleteDraft}
+            onSaveDraft={handleSaveDraft}
             isEditMode={Boolean(editProjectId)}
             review={review}
             isReviewLoading={isReviewLoading}
@@ -402,7 +399,7 @@ function CreateProjectWizardForm({ isDraftMode, initialDraft, restoreValues, isD
             setBlinkFields={setBlinkFields}
           />
         </section>
-      </main>
+      </div>
     </div>
   );
 }
@@ -443,11 +440,11 @@ export function CreateProjectPage() {
   if (editProjectId && (isProjectError || !projectData)) {
     return (
       <div className={styles.formPageWrapper}>
-        <main className={styles.mainContent}>
+        <div className={styles.mainContent}>
           <BackLink fallback={ROUTES.MAIN} className={styles.headerLeft} />
           <h1 className={styles.title}>Редактирование проекта</h1>
           <p style={{ padding: '24px 16px', color: 'var(--color-gray-600)' }}>Проект не найден</p>
-        </main>
+        </div>
       </div>
     );
   }
@@ -460,7 +457,7 @@ export function CreateProjectPage() {
     ? (draftData.data as Partial<CreateProjectFormValues> & {
         currentStep?: number;
         highestStep?: number;
-        progress?: WizardProgress;
+        progress?: ProjectDraftProgress;
       })
     : null;
 

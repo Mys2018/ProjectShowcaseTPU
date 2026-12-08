@@ -1,7 +1,8 @@
 import type { GetPartnersResponse, PartnerDto } from './types';
 import { mapPartnerDto } from '../lib/mappers';
 import type { Partner } from '../model/types';
-import { api, ENDPOINTS } from '@/shared';
+import { api } from '@/shared/api';
+import { ENDPOINTS } from '@/shared/config';
 
 export const getPartners = async (): Promise<Partner[]> => {
   const { data } = await api.get<GetPartnersResponse>(ENDPOINTS.PARTNERS);

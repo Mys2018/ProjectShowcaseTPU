@@ -1,6 +1,6 @@
 import styles from './CreateProjectPage.module.css'
 import BackIcon from '@/shared/ui/icons/back.svg?react'
-import { ImageSkeleton, TextSkeleton } from '@/shared'
+import { ImageSkeleton, TextSkeleton } from '@/shared/ui/skeleton'
 
 interface CreateProjectSkeletonProps {
   title?: string
@@ -9,7 +9,7 @@ interface CreateProjectSkeletonProps {
 export function CreateProjectSkeleton({ title }: CreateProjectSkeletonProps) {
   return (
     <div className={styles.formPageWrapper} aria-busy="true" aria-label="Загрузка конструктора проекта">
-      <main className={styles.mainContent}>
+      <div className={styles.mainContent}>
         <div className={styles.headerLeft}>
           <BackIcon />
           <TextSkeleton rows={1} style={{ width: 90 }} />
@@ -48,7 +48,7 @@ export function CreateProjectSkeleton({ title }: CreateProjectSkeletonProps) {
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   )
 }

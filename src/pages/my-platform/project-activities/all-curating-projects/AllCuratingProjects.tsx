@@ -1,7 +1,9 @@
 import styles from './AllCuratingProjects.module.css'
 import {CuratorProjectCard} from "@/features/platform-project-cards";
-import {AddProjectElement, CompletedProjects, NoProjectsFallback, useCuratedProjects} from "@/entities/project";
-import {ProjectSkeleton, ROUTES} from "@/shared";
+import {CompletedProjects, NoProjectsFallback, useCuratedProjects} from "@/entities/project";
+import { AddProjectElement } from './AddProjectElement';
+import { ProjectSkeleton } from "@/shared/ui/skeleton";
+import { ROUTES } from "@/shared/config";
 import {useNavigate} from "react-router-dom";
 
 export const AllCuratingProjects = () => {

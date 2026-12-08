@@ -1,13 +1,13 @@
 import type { CreateProjectForm, StepErrors, CreateProjectFormValues } from '../../../model/useProjectWizard.ts';
 import type { DeepKeys } from '@tanstack/react-form';
-import { SmallTextFieldForm } from '@/shared/ui/fields/text-field/TextField.tsx';
+import { SmallTextFieldForm } from '@/shared/ui/fields/text-field';
 
 type FieldName = DeepKeys<CreateProjectFormValues>;
 import clsx from 'clsx';
 import styles from './RequirementList.module.css';
 import TrashIcon from '@/shared/ui/icons/trash.svg?react'
-import { PlusButton } from "@/shared/ui/elements/buttons/plus-button/PlusButton.tsx";
-import { EmptyStateBlock } from "@/shared/ui/empty-state-block/EmptyStateBlock.tsx";
+import { PlusButton } from "@/shared/ui/elements/buttons";
+import { EmptyStateBlock } from "@/shared/ui/empty-state-block";
 
 interface RequirementListProps {
   form: CreateProjectForm;

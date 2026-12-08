@@ -2,7 +2,7 @@ import clsx from 'clsx';
 import styles from './Portfolio.module.css'
 import BackIcon from '@/shared/ui/icons/back.svg?react';
 import {useEffect, useState} from "react";
-import {useUpdateProfileMeta} from "@/entities/user/api/queries.ts";
+import {useUpdateProfileMeta} from "@/entities/user";
 import {normalizeExternalUrl} from "@/shared/lib";
 import PortfolioSrc from '@/shared/assets/3d/Portfolio.png'
 

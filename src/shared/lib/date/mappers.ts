@@ -1,3 +1,5 @@
+import { parseDeadline } from './deadlinesUtils'
+
 export const mapDateToLocalString = (date: Date, params?: { digitsOnly?: boolean; year?: boolean; time?: boolean }) =>
   params?.digitsOnly
     ? date.toLocaleDateString('ru-RU', {
@@ -26,17 +28,8 @@ export const mapDateToBackendString = (date: Date) => {
  */
 export const mapStringToDate = (date: string): Date => {
   if (!date) return new Date()
-  const d = new Date(date)
-  if (!isNaN(d.getTime())) {
-    return d
-  }
-  const parts = date.split(/[-.]/).map(Number)
-  if (parts.length === 3 && !parts.some(isNaN)) {
-    if (parts[0] > 1000) {
-      return new Date(parts[0], parts[1] - 1, parts[2])
-    } else {
-      return new Date(parts[2], parts[1] - 1, parts[0])
-    }
-  }
-  return new Date()
+  if (/^\d+[.-]\d+[.-]\d+$/.test(date)) return parseDeadline(date) ?? new Date()
+
+  const parsed = new Date(date)
+  return Number.isNaN(parsed.getTime()) ? new Date() : parsed
 }

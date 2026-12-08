@@ -8,7 +8,7 @@ import MentorIcon from '@/shared/ui/icons/fallback_mentor.svg?react';
 import ModerIcon from '@/shared/ui/icons/fallback_moderator.svg?react';
 import AdminIcon from '@/shared/ui/icons/fallback_admin.svg?react';
 import OrgIcon from '@/shared/ui/icons/fallback_admin.svg?react';
-import { buildRoute } from '@/shared/config/routes';
+import { buildRoute } from '@/shared/config';
 import { useModalStore } from '@/shared/model';
 
 export type AvatarSizeType = '108px' | '80px' | '70px' | '48px' | '40px' | '36px'

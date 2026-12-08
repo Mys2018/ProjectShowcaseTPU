@@ -7,7 +7,9 @@ import { useApplications } from '@/entities/application'
 import { useCurrentCheckpoints, getDaysUntilCheckpoint, isCheckpointPassed } from '@/entities/checkpoint'
 import { NoProjectsFallback, CompletedProjects } from '@/entities/project'
 import MyApplications from '@/shared/assets/no_applications.svg?react'
-import { BlankPhoto, ProjectSkeleton, ROUTES } from '@/shared'
+import { BlankPhoto } from '@/shared/ui/blank-photo'
+import { ProjectSkeleton } from '@/shared/ui/skeleton'
+import { ROUTES } from '@/shared/config'
 import { ClosingBanner } from '@/shared/ui/closing-banner'
 
 export function MyApplicationsPage() {

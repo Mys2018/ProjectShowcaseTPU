@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import styles from './NotFoundPage.module.css'
-import { ROUTES } from '@/shared'
+import { ROUTES } from '@/shared/config'
 import {FilledButton} from "@/shared/ui/elements/buttons";
 
 export function NotFoundPage() {

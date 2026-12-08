@@ -4,9 +4,10 @@ import clsx from 'clsx'
 // та же раскладка, что у «Отклики и команда»: карточки проектов слева, работа справа
 import styles from '../applications-and-team/ApplicationsAndTeam.module.css'
 import { GradingPanel } from '@/widgets/scoring-table'
-import { MiniProjectCard, useCuratedProjects } from '@/entities/project'
+import { useCuratedProjects } from '@/entities/project'
+import { MiniProjectCard } from '@/widgets/mini-project-card'
 import { EmptyBlanking } from "@/shared/ui/empty-blanking";
-import { ProjectSkeleton } from "@/shared";
+import { ProjectSkeleton } from "@/shared/ui/skeleton";
 
 export const ParticipantsGrading = () => {
   const { data, isLoading } = useCuratedProjects({ limit: 100 })
@@ -48,7 +49,7 @@ export const ParticipantsGrading = () => {
         )}
       </aside>
 
-      <main className={styles.main}>
+      <div className={styles.main}>
         {isLoading ? (
           <div aria-busy="true" style={{ width: '100%' }}>
             <ProjectSkeleton style={{ width: '100%', height: 420, borderRadius: 24 }} />
@@ -64,7 +65,7 @@ export const ParticipantsGrading = () => {
         ) : (
           <EmptyBlanking text={'Нет проектов в работе — оценивать пока некого'}/>
         )}
-      </main>
+      </div>
     </>
   )
 }

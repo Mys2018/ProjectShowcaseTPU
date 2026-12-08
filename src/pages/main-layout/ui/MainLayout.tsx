@@ -7,7 +7,7 @@ import { MobileNavBar } from '@/widgets/mobile-nav-bar'
 import {useMe, useIsProfileFilled} from "@/entities/user";
 import {useModalStore} from "@/shared/model";
 import {MOBILE_BREAKPOINT} from "@/shared/lib";
-import {ROUTES} from "@/shared";
+import { ROUTES } from "@/shared/config";
 
 export const MainLayout = () => {
 
@@ -49,12 +49,12 @@ export const MainLayout = () => {
   }, [isSuccess, isProfileFilled, user?.profilePicture, openModal, closeModal, navigate])
 
   return (
-    <main className={styles.mainLayout}>
+    <div className={styles.mainLayout}>
       <Header/>
-      <div className={styles.pageContainer}>
+      <main className={styles.pageContainer}>
         <Outlet/>
-      </div>
+      </main>
       {isMobile && isRootPage && <MobileNavBar />}
-    </main>
+    </div>
   )
 }

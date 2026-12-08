@@ -1,11 +1,13 @@
 @font-face {
   font-family: "ALS Sirius";
+  font-display: swap;
   src: url("./fonts/ALS_Sirius_Regular_0.95.woff2") format("woff2");
   font-weight: 400;
 }
 
 @font-face {
   font-family: "ALS Sirius";
+  font-display: swap;
   src: url("./fonts/ALS_Sirius_Bold_0.95.woff2") format("woff2");
   font-weight: 700;
 }

@@ -1,26 +1,27 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from './MobileLayoutProjectPage.module.css'
-import { MyApplicationsSheet, ProjectActionPanel, isActiveApplication, myApplicationsParams } from "@/widgets/project-action-panel";
-import { FreeCompetencies } from "@/widgets/free-competencies/FreeCompetencies.tsx";
-import { Drawer } from "@/features/drawer/Drawer.tsx";
-import { useApplications } from "@/entities/application";
+import { MyApplicationsSheet, ProjectActionPanel } from '@/widgets/project-action-panel';
+import { FreeCompetencies } from '@/widgets/free-competencies';
+import { Drawer } from '@/shared/ui/drawer';
+import { isActiveApplication, myApplicationsParams, useApplications } from '@/entities/application';
 import { type ProjectCardData, typeProjectsLabel, useProjectTeam } from "@/entities/project";
 import { getPublicProjectStatus } from "@/entities/project";
 import { usePlatformFinder } from "@/entities/platforms";
-import { useIsProfileFilled, useUserById, UserRowSkeleton } from "@/entities/user";
-import { ProjectPublicStatusLabel } from "@/entities/project/ui/project-status-label/ProjectPublicStatusLabel.tsx";
+import { useIsProfileFilled, useAuthStore, useUserById, UserRowSkeleton } from "@/entities/user";
+import { ProjectPublicStatusLabel } from "@/entities/project";
 import { FloatingPanel } from "@/shared/ui/floating-panel";
-import { ProjectInfo } from "@/shared/ui/project-info/ProjectInfo.tsx";
-import { SegmentedSwitch } from "@/shared/ui/segmented-tabs/SegmentedSwitch.tsx";
-import { ProfileWidget } from "@/shared/ui/small-widgets/profile-widget/ProfileWidget.tsx";
-import { ProjectTeam } from "@/shared/ui/small-widgets/project-team/ProjectTeam.tsx";
-import { KeyPoints } from "@/shared/ui/small-widgets/key-points/KeyPoints.tsx";
-import { LinkContainer } from "@/shared/ui/small-widgets/link-block/LinkContainer.tsx";
-import { ProjectPrd } from "@/shared/ui/project-prd/ProjectPrd.tsx";
-import { PopupMenu } from "@/shared/ui/popup-menu/PopupMenu.tsx";
-import { ROUTES } from "@/shared";
+import { ProjectInfo } from './project-info/ProjectInfo';
+import { SegmentedSwitch } from "@/shared/ui/segmented-tabs";
+import { ProfileWidget } from './profile-widget/ProfileWidget';
+import { ProjectTeam } from './project-team/ProjectTeam';
+import { KeyPoints } from './key-points/KeyPoints';
+import { LinkContainer } from "@/shared/ui/small-widgets/link-block";
+import { ProjectPrd } from './project-prd/ProjectPrd';
+import { PopupMenu } from "@/shared/ui/popup-menu";
+import { ROUTES } from "@/shared/config";
 import { copyToClipboard } from "@/shared/lib";
+import { resolveExternalLinkLabel } from "../lib/resolveExternalLinkLabel";
 import IdIcon from '@/shared/ui/icons/id.svg?react';
 import ShareIcon from '@/shared/ui/icons/share.svg?react';
 import MoreIcon from '@/shared/ui/icons/more.svg?react'
@@ -43,8 +44,9 @@ export const MobileLayoutProjectPage = ({ project }: ProjectPageProps) => {
   const [blockedBy, setBlockedBy] = useState<'guest' | 'profile' | null>(null);
   const [isApplicationsOpen, setApplicationsOpen] = useState(false);
   const navigate = useNavigate();
+  const authStatus = useAuthStore(state => state.status);
   const { isProfileFilled } = useIsProfileFilled();
-  const { data: applications } = useApplications(myApplicationsParams(project.id));
+  const { data: applications } = useApplications(myApplicationsParams(project.id), authStatus === 'authenticated');
   const myApplications = (applications?.applications ?? []).filter(isActiveApplication);
 
   const options = [
@@ -57,10 +59,10 @@ export const MobileLayoutProjectPage = ({ project }: ProjectPageProps) => {
   const links = useMemo(() => {
     const result: { title: string; link: string; service: string }[] = [];
 
-    const getServiceName = (item: { platformId: string; name?: string }) => {
+    const getServiceName = (item: { platformId: string; name?: string; url: string }) => {
       const found = findPlatformName(item.platformId);
-      if (found && found !== 'Unknown') return found;
-      return item.name || 'Платформа';
+      const declared = found && found !== 'Unknown' ? found : item.name;
+      return resolveExternalLinkLabel(item.url, declared);
     };
 
     if (project.repository) {
@@ -95,11 +97,11 @@ export const MobileLayoutProjectPage = ({ project }: ProjectPageProps) => {
   }, [project.checkpoints]);
 
   return (
-    <main className={styles.main} >
+    <div className={styles.main} >
 
       <span className={styles.topElement} id={'top'}></span>
 
-      <section className={styles.topBlock} >
+      <div className={styles.topBlock} >
         <div className={styles.leftTopBlock}>
           {typeProjectsLabel(project.type)}
           <ProjectPublicStatusLabel status={getPublicProjectStatus(project)} />
@@ -144,7 +146,7 @@ export const MobileLayoutProjectPage = ({ project }: ProjectPageProps) => {
             </PopupMenu.Row>
           </PopupMenu>
         </div>
-      </section>
+      </div>
 
       <h1 className={styles.title}>
         {project.meta.title}
@@ -152,7 +154,7 @@ export const MobileLayoutProjectPage = ({ project }: ProjectPageProps) => {
 
       <ProjectInfo data={project} />
 
-      <section className={styles.mainBlock}>
+      <div className={styles.mainBlock}>
         <SegmentedSwitch
           options={options}
           activeTab={activeTab}
@@ -193,7 +195,7 @@ export const MobileLayoutProjectPage = ({ project }: ProjectPageProps) => {
             )
           }
         </div>
-      </section>
+      </div>
 
       <a className={styles.upButton} href="#top">
         <UpIcon />
@@ -242,6 +244,6 @@ export const MobileLayoutProjectPage = ({ project }: ProjectPageProps) => {
       <Drawer isOpen={isApplicationsOpen} onClose={() => setApplicationsOpen(false)}>
         <MyApplicationsSheet project={project} applications={myApplications} />
       </Drawer>
-    </main>
+    </div>
   )
 }

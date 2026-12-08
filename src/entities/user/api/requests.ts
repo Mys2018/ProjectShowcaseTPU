@@ -7,7 +7,8 @@ import type {
 } from './types'
 import type { StudentScoreResponse, User, UserDto } from '../model/types'
 import { mapUserDto } from '../lib/mappers'
-import { api, ENDPOINTS } from '@/shared'
+import { api } from '@/shared/api'
+import { ENDPOINTS } from '@/shared/config'
 
 export async function login(params: OAuthExchangeParams): Promise<void> {
   await api.post(ENDPOINTS.LOGIN, params)

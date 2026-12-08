@@ -6,11 +6,11 @@ import { PrdTab } from './tabs/PrdTab'
 import { RolesTab } from './tabs/RolesTab'
 import { DatesTab } from './tabs/DatesTab'
 import { AllTab } from './tabs/AllTab'
-import type { CreateProjectForm, StepErrors } from '@/features/create-project'
+import type { CreateProjectForm, StepErrors } from '../model/useProjectWizard'
 import { ProjectReviewComment } from '@/entities/project'
-import { HorizontalTabs, type HorizontalTabItem, ProjectSkeleton } from '@/shared'
-import {FilledButton} from "@/shared/ui/elements/buttons/filled-button/FilledButton.tsx";
-import {GreyButton, OutlineButton} from "@/shared/ui/elements/buttons";
+import { HorizontalTabs, type HorizontalTabItem } from '@/shared/ui/horizontal-tabs'
+import { ProjectSkeleton } from '@/shared/ui/skeleton'
+import { FilledButton, GreyButton, OutlineButton } from '@/shared/ui/elements/buttons'
 import BackIcon from '@/shared/ui/icons/back.svg?react'
 
 type InfoTab = 'main' | 'prd' | 'roles' | 'dates' | 'all'
@@ -20,7 +20,7 @@ interface ProjectInfoStepProps {
   stepErrors: StepErrors;
   isPending: boolean;
   onSubmit: () => void;
-  onDeleteDraft: () => void;
+  onSaveDraft: () => void;
   isEditMode?: boolean;
   review?: string | undefined;
   isReviewLoading?: boolean;
@@ -39,7 +39,7 @@ export function ProjectInfoStep({
   stepErrors,
   isPending,
   onSubmit,
-  onDeleteDraft,
+  onSaveDraft,
   isEditMode,
   review,
   isReviewLoading,
@@ -96,7 +96,7 @@ export function ProjectInfoStep({
   const isLastStep = currentStep === tabItems.length
 
   return (
-    <main className={clsx(styles.root)}>
+    <div className={clsx(styles.root)}>
       <HorizontalTabs
         className={styles.nav}
         items={tabItems}
@@ -132,7 +132,7 @@ export function ProjectInfoStep({
         <div className={styles.rightButtons}>
           {!isEditMode && (
             <GreyButton
-              onClick={onDeleteDraft}
+              onClick={onSaveDraft}
               textButton={'Сохранить черновик'}
             />
           )}
@@ -152,6 +152,6 @@ export function ProjectInfoStep({
           )}
         </div>
       </div>
-    </main>
+    </div>
   )
 }

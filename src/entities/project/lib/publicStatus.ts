@@ -13,7 +13,7 @@ export const hasFreePlaces = (project: ProjectCardData) => (project.roles || [])
  * и не учитываем в лимите «уже в другом проекте».
  */
 export const isActiveParticipatingProject = (
-  project: Pick<ProjectCardData, 'status'> | { status: ProjectStatus }
+  project: { status: ProjectStatus | 'Active' }
 ): boolean => {
   const { status } = project
   return (
@@ -22,7 +22,7 @@ export const isActiveParticipatingProject = (
     status === 'RecruitmentCompleted' ||
     status === 'Pending' ||
     status === 'NeedsRework' ||
-    (status as string) === 'Active'
+    status === 'Active'
   )
 }
 

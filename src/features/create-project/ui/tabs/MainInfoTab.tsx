@@ -1,16 +1,16 @@
 import type { CreateProjectForm, StepErrors } from '../../model/useProjectWizard';
-import { BigTextFieldForm, SmallTextFieldForm } from '@/shared/ui/fields/text-field/TextField.tsx';
-import { DropDownList } from '@/shared/ui/fields/dropdown-list/DropDownList';
-import { RadioChip } from '@/shared/ui/fields/radio-chip/RadioChip';
+import { BigTextFieldForm, SmallTextFieldForm } from '@/shared/ui/fields/text-field';
+import { DropDownList } from '@/shared/ui/fields/dropdown-list';
+import { RadioChip } from '@/shared/ui/fields/radio-chip';
 import Cross from '@/shared/ui/icons/cross.svg?react';
 import clsx from 'clsx';
 import styles from '../ProjectInfoStep.module.css';
 
-import { useTags } from '@/entities/tag/api/queries';
+import { useTags } from '@/entities/tag';
 import { getProjectFormatTranslation } from '@/entities/project';
 
-import { InfoTooltip } from "@/shared";
-import {EditProjectType} from "@/shared/ui/edit-project-type";
+import { InfoTooltip } from "@/shared/ui/info-tooltip";
+import { EditProjectType } from '../edit-project-type/EditProjectType';
 import {TooltipsText} from "@/shared/constants";
 
 interface TabProps {

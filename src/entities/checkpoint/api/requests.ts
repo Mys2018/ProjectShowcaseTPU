@@ -1,7 +1,8 @@
 import { mapCheckpointGroupDto, mapCheckpointGroupToDto, mapCheckpointToDto } from '../lib/mappers'
 import type { CheckpointDto, CheckpointGroup, CheckpointGroupDto } from '../model/types'
 import type { GetCheckpointGroupsResponse } from './types'
-import { api, ENDPOINTS } from '@/shared'
+import { api } from '@/shared/api'
+import { ENDPOINTS } from '@/shared/config'
 
 export const getCheckpointGroups = async (
   limit: number = 10,

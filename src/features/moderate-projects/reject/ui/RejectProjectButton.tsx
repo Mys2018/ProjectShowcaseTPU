@@ -1,7 +1,9 @@
 import { useCallback, useState } from 'react'
 import styles from './RejectProjectButton.module.css'
 import { useSetProjectStatus } from '@/entities/project'
-import { BigTextField, ConfirmModal, CrossIcon } from '@/shared'
+import { BigTextField } from '@/shared/ui/fields/text-field'
+import { ConfirmModal } from '@/shared/ui/modals/confirm-modal'
+import { CrossIcon } from '@/shared/ui/icons'
 
 interface RejectProjectButtonProps {
   projectId: string

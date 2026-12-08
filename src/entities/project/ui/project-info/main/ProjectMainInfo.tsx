@@ -3,7 +3,7 @@ import styles from '../ProjectInfo.module.css'
 import s from './ProjectMainInfo.module.css'
 import type { ProjectCardData } from '../../../model/types'
 import clsx from 'clsx'
-import { Section } from '@/shared'
+import { Section } from '@/shared/ui/section'
 
 interface ProjectMainInfoProps {
   project: ProjectCardData

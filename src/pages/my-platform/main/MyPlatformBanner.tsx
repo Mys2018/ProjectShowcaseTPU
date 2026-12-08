@@ -3,7 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import styles from './MyPlatformPage.module.css'
 import { usePreferencesStore } from '@/entities/user'
 import { useCurrentCheckpoints, getDaysUntilCheckpoint, type Checkpoint } from '@/entities/checkpoint'
-import { assertNever, Banner, Callout, FilledButton, ROUTES, formatDaysLeft } from '@/shared'
+import { assertNever } from '@/shared/lib'
+import { Banner } from '@/shared/ui/banner'
+import { Callout } from '@/shared/ui/callout'
+import { FilledButton } from '@/shared/ui/elements/buttons'
+import { ROUTES } from '@/shared/config'
+import { formatDaysLeft } from '@/shared/lib/date'
 
 const getBannerInfo = (
   status: 'recruiting' | 'in-progress' | 'ended',

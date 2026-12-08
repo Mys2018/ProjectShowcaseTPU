@@ -1,6 +1,6 @@
 import styles from '../ProjectInfo.module.css'
 import s from './ProjectResources.module.css'
-import type { ProjectCardData } from '../../..'
+import type { ProjectCardData } from '../../../model/types'
 import clsx from 'clsx'
 
 interface ProjectResourcesProps {

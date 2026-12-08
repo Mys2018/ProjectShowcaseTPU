@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import type { ComponentPropsWithoutRef } from 'react'
 import styles from './Callout.module.css'
-import { LightningIcon } from '..'
+import { LightningIcon } from '../icons'
 
 export function Callout({ className, children, ...props }: ComponentPropsWithoutRef<'div'>) {
   return (

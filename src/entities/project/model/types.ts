@@ -1,10 +1,8 @@
-/* eslint-disable fsd/no-cross-slice-dependency */
-/* eslint-disable fsd/forbidden-imports */
 import type { PROJECT_FORMATS } from "./constants";
-import type { CheckpointGroup, CheckpointDto } from "@/entities/checkpoint";
-import type { Tag } from "@/entities/tag";
-import type { Partner } from "@/entities/partner";
-import type { UserCard } from "@/entities/user";
+import type { CheckpointGroup, CheckpointDto } from "@/entities/checkpoint/@x/project";
+import type { Tag } from "@/entities/tag/@x/project";
+import type { Partner } from "@/entities/partner/@x/project";
+import type { UserCard } from "@/entities/user/@x/project";
 
 export type ProjectDirection = 'web' | 'mobile' | 'engineering' | 'ml' | 'fintech' | 'design';
 export type ProjectFormat = typeof PROJECT_FORMATS[number];

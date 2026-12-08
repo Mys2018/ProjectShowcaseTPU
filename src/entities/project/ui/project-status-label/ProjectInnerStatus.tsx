@@ -5,7 +5,7 @@ import PublishedIcon from '@/shared/ui/icons/published_inner_status.svg?react'
 import ChangesIcon from '@/shared/ui/icons/changes_inner_status.svg?react'
 import ModerationIcon from '@/shared/ui/icons/moderation_inner_status.svg?react'
 import ReportIcon from '@/shared/ui/icons/report_inner_status.svg?react'
-import { InfoTooltip } from "@/shared";
+import { InfoTooltip } from "@/shared/ui/info-tooltip";
 
 export type InnerStatuses = 'published' | 'changes' | 'moderation' | 'report'
 

@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { Modal } from '@/shared/ui/modals/modal/Modal.tsx';
+import { Modal } from '@/shared/ui/modals/modal';
 import { GreyButton } from '@/shared/ui/elements/buttons';
 import styles from './GradingInfoModal.module.css';
 

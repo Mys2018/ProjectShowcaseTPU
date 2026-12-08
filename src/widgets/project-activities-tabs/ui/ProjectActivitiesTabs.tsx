@@ -1,6 +1,8 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { usePreferencesStore } from '@/entities/user'
-import { assertNever, HorizontalTabs, ROUTES, type HorizontalTabItem } from '@/shared'
+import { assertNever } from '@/shared/lib'
+import { HorizontalTabs, type HorizontalTabItem } from '@/shared/ui/horizontal-tabs'
+import { ROUTES } from '@/shared/config'
 
 interface ProjectActivitiesTabsProps {
   className?: string

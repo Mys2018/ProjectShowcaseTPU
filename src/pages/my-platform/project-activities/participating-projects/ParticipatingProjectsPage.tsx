@@ -1,12 +1,13 @@
 import clsx from 'clsx'
 import { useEffect, useState } from 'react'
 import styles from './ParticipatingProjectsPage.module.css'
-import { getFilteredProjects } from './lib/getFIlteredProjects'
+import { getFilteredProjects } from './lib/filterParticipatingProjects'
 import { StudentParticipatingProjectCard } from '@/widgets/student-project-card'
 import { useMe } from '@/entities/user'
 import { CompletedProjects, NoProjectsFallback, useParticipatingProjects } from '@/entities/project'
 import {useNavigate} from "react-router-dom";
-import {ProjectSkeleton, ROUTES} from "@/shared";
+import { ProjectSkeleton } from "@/shared/ui/skeleton";
+import { ROUTES } from "@/shared/config";
 import NoActiveProject from '@/shared/assets/no_active_project.svg?react'
 
 export function ParticipatingProjectsPage() {

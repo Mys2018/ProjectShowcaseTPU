@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { create } from 'zustand';
-import { backLabel } from '../config/backTargets';
+import { backLabel } from '../config';
 
 interface PageHistoryStore {
   /** Адреса посещённых страниц вместе с хэшем — разделы различаются только им. */

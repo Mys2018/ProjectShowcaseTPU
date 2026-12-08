@@ -1,6 +1,6 @@
 import styles from './EmptyStateBlock.module.css';
 import clsx from "clsx";
-import { AddOutlineButton } from '@/shared/ui';
+import { AddOutlineButton } from '@/shared/ui/elements/buttons';
 
 interface EmptyStateBlockProps {
   title?: string;

@@ -1,18 +1,17 @@
 import React, { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import {AvatarUploadModal} from "@/widgets/profile-header/ui/AvatarUploadModal.tsx";
+import { AvatarUploadModal } from '@/widgets/profile-header';
+import { InviteUserModal } from '@/widgets/applications-panel';
 import { MyHoursModal } from "@/widgets/scoring-table";
-import { SelectCompetencyModal } from '@/features/my-competencies/ui/modal-competency/SelectCompetencyModal.tsx'
-import {SelectProjectLinksModal} from "@/features/create-project/ui/components/select-project-links-modal/SelectProjectLinksModal.tsx";
-import {InviteUserModal} from "@/features/create-project/ui/components/invite-user-modal/InviteUserModal.tsx";
+import { SelectCompetencyModal } from '@/features/my-competencies';
+import { AddCheckpointsModal, SelectProjectLinksModal } from '@/features/create-project';
 import {useModalStore} from "@/shared/model";
 import type {ModalType} from "@/shared/types";
-import {LinkModal} from "@/shared/ui/modals/link-modal/LinkModal.tsx";
-import { ConfirmModal } from "@/shared/ui";
-import {AddCheckpointsModal} from "@/shared/ui/modals/add-checkpoints-modal/AddCheckpointsModal.tsx";
-import {StartModal} from "@/shared/ui/modals/start-modal";
+import {LinkModal} from "@/shared/ui/modals/link-modal";
+import { ConfirmModal } from "@/shared/ui/modals/confirm-modal";
+import { StartModal } from '@/features/profile-onboarding';
 import { BlockedGradingModal } from "@/shared/ui/modals/blocked-grading-modal";
-import { ComplaintModal } from "@/shared/ui/modals/complaint-modal";
+import { ComplaintModal } from '@/features/file-complaint';
 import { ExcludeParticipantModal } from "@/shared/ui/modals/exclude-participant-modal";
 import { GradingInfoModal } from "@/shared/ui/modals/grading-info-modal";
 

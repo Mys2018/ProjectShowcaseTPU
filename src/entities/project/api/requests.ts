@@ -1,5 +1,3 @@
-/* eslint-disable fsd/no-cross-slice-dependency */
-/* eslint-disable fsd/forbidden-imports */
 import { isAxiosError } from 'axios'
 import type {
   ProjectCardData,
@@ -20,13 +18,10 @@ import type {
   ProjectTimesheetSummaryResponse,
 } from '../model/types'
 import { mapProjectDtoToEntity } from '../lib/mappers'
-import type { UserCard } from '@/entities/user'
-import { api, ENDPOINTS } from '@/shared'
-
-export interface ProjectDraftResponse {
-  data: Record<string, unknown>
-  updatedAt: string
-}
+import type { ProjectDraftResponse } from '../model/draft'
+import type { UserCard } from '@/entities/user/@x/project'
+import { api } from '@/shared/api'
+import { ENDPOINTS } from '@/shared/config'
 
 export const projectApi = {
   getDraft: async (): Promise<ProjectDraftResponse | null> => {

@@ -1,5 +1,5 @@
 import styles from "./LinkContainer.module.css";
-import {LinkBlock} from "@/shared/ui/small-widgets/link-block/LinkBlock.tsx";
+import {LinkBlock} from "./LinkBlock";
 
 interface LinkBlockProps {
   links: {

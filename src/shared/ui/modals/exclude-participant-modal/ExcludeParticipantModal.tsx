@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Modal } from '@/shared/ui/modals/modal/Modal.tsx';
+import { Modal } from '@/shared/ui/modals/modal';
 import BigQuestionIcon from '@/shared/ui/icons/big-question.svg?react';
 import { FilledButton, GreyButton } from '@/shared/ui/elements/buttons';
 import clsx from 'clsx';

@@ -18,7 +18,8 @@ import CheckIcon from '@/shared/ui/icons/check.svg?react';
 import FeedBackIcon from '@/shared/ui/icons/feedback.svg?react';
 import StarDetailIcon from '@/shared/ui/icons/starDetail.svg?react';
 import Plus from '@/shared/ui/icons/plus.svg?react'
-import { InfoTooltip, ROUTES } from "@/shared";
+import { InfoTooltip } from "@/shared/ui/info-tooltip";
+import { ROUTES } from "@/shared/config";
 
 const useCreateApplication = () => {
   const queryClient = useQueryClient();

@@ -1,20 +1,20 @@
 import { useLocation } from 'react-router-dom'
-import { isActiveApplication, myApplicationsParams } from '../model/applications'
-import { useIsInOtherProject, useProjectLimitReached } from '../model/participation'
 import { useToggleLikeProject } from '@/features/like-project'
-import { useApplications } from '@/entities/application'
+import { isActiveApplication, myApplicationsParams, useApplications } from '@/entities/application'
 import {
   getPublicProjectStatus,
   hasFreePlaces,
   isProjectCourseEligible,
   getCourseRestrictionText,
   ProjectPublicStatusLabel,
+  useIsInOtherProject,
+  useProjectLimitReached,
   type ProjectCardData
 } from '@/entities/project'
 import { useAuthStore, useMe } from '@/entities/user'
 import { FloatingPanel } from '@/shared/ui/floating-panel'
 import { useMobileChrome } from '@/shared/lib'
-import { ROUTES } from '@/shared'
+import { ROUTES } from '@/shared/config'
 
 interface ProjectActionPanelProps {
   project: ProjectCardData
@@ -70,7 +70,7 @@ export function ProjectActionPanel({
   const isCourseEligible = !isGuest && userGrade !== null ? isProjectCourseEligible(project?.type, userGrade) : true
   const courseRestrictionText = getCourseRestrictionText(project?.type)
 
-  const { data: applications } = useApplications(myApplicationsParams(project.id))
+  const { data: applications } = useApplications(myApplicationsParams(project.id), status === 'authenticated')
   const myActive = (applications?.applications ?? []).filter(isActiveApplication)
   const hasPending = myActive.some(a => a.status === 'pending')
 

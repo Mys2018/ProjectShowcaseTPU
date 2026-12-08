@@ -29,3 +29,10 @@ certs
 .continue/
 docs
 http
+
+test-report
+output
+plans
+SECURE_AUDIT.MD
+SECURITY_AUDIT.md
+Пример Тестирование сайта.pdf

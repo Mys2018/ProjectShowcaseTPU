@@ -1,9 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
 import styles from './SwitchWorkSpace.module.css';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ROUTES } from '@/shared';
+import { ROUTES } from '@/shared/config';
 import {useAuthStore} from "@/entities/user";
-import type {AuthStatus} from "@/entities/user/model/store/useAuthStore.ts";
+import type {AuthStatus} from "@/entities/user";
 
 export default function SwitchWorkSpace() {
   type Tab = 'projects' | 'mySpace' | null;

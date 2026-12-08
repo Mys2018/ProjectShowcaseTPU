@@ -4,6 +4,7 @@ import styles from './StudentParticipatingProjectCard.module.css'
 import { CompetencyRow, isPseudoRole, useCompetencies } from '@/entities/competency'
 import { PartnerRow } from '@/entities/partner'
 import {
+  getMemberRoleName,
   getProjectDates,
   getPublicProjectStatus,
   getScoreWord,
@@ -15,9 +16,12 @@ import {
   useProjectTimesheetSummary,
   type ProjectCardData
 } from '@/entities/project'
-import { Avatar, getAvatarRoleInfo, getMemberRoleName, TeamUserCard, useMe, useUserById } from '@/entities/user'
+import { Avatar, getAvatarRoleInfo, TeamUserCard, useMe, useUserById } from '@/entities/user'
 import { getSortedTags, TagBadgeList } from '@/entities/tag'
-import {buildRoute, CalendarIcon, ChevronRightIcon, mapDateToLocalString, OutlineButton, ROUTES} from '@/shared'
+import { buildRoute, ROUTES } from '@/shared/config'
+import { CalendarIcon, ChevronRightIcon } from '@/shared/ui/icons'
+import { mapDateToLocalString } from '@/shared/lib/date'
+import { OutlineButton } from '@/shared/ui/elements/buttons'
 import { useModalStore } from '@/shared/model'
 
 interface StudentParticipatingProjectCardProps {
@@ -30,9 +34,9 @@ interface StudentParticipatingProjectCardProps {
 export function StudentParticipatingProjectCard({ project, competencyId, className, studentId }: StudentParticipatingProjectCardProps) {
   const { data: curator } = useUserById(project?.ownerId)
   const { data: team = [] } = useProjectTeam(project?.id, Boolean(project?.id))
-  const { data: timesheetSummary } = useProjectTimesheetSummary(project?.id, Boolean(project?.id))
+  const { data: timesheetSummary, isLoading: isTimesheetLoading } = useProjectTimesheetSummary(project?.id, Boolean(project?.id))
   const { data: competencies } = useCompetencies()
-  const { data: me } = useMe()
+  const { data: me, isLoading: isMeLoading } = useMe()
   const navigate = useNavigate()
   const openModal = useModalStore(state => state.openModal)
 
@@ -64,6 +68,7 @@ export function StudentParticipatingProjectCard({ project, competencyId, classNa
 
   const isClosed = project.status === 'Completed' || project.status === 'NotImplemented' || project.status === 'Archived'
 
+  const isScoreLoading = !timesheetSummary && (isTimesheetLoading || (!studentId && isMeLoading))
   const studentHours = getStudentProjectHours(timesheetSummary, effectiveUserId)
 
   const openHoursTable = (e: React.MouseEvent) => {
@@ -156,8 +161,8 @@ export function StudentParticipatingProjectCard({ project, competencyId, classNa
                 <p className={styles.points}>
                   {isClosed && <span className={styles.preface}>{isMyCard ? 'Ваш результат:' : 'Результат:'}</span>}
                   <span className={styles.score}>
-                  <span className={styles.strong}>{studentHours}</span>
-                    {getScoreWord(studentHours)}
+                  <span className={styles.strong}>{isScoreLoading ? '—' : studentHours}</span>
+                    {isScoreLoading ? ' баллов' : getScoreWord(studentHours)}
                 </span>
                 </p>
                   <button type="button" className={styles.sheetButton} onClick={openHoursTable}>
@@ -166,7 +171,7 @@ export function StudentParticipatingProjectCard({ project, competencyId, classNa
               </div>) : (
                 <div className={styles.resultsLabel}>
                   <p>Результат:</p>
-                  <p><strong>{studentHours}</strong> баллов</p>
+                  <p><strong>{isScoreLoading ? '—' : studentHours}</strong> баллов</p>
                 </div>
 
               )

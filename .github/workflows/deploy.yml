@@ -32,6 +32,11 @@ jobs:
           # Проверяем установленные пакеты
           npm list --depth=0
 
+      - name: Check FSD boundaries and run unit tests
+        run: |
+          npm run check:fsd
+          npm test
+
       - name: Build project
         env:
           VITE_TPU_OAUTH_CLIENT_ID: ${{ secrets.VITE_TPU_OAUTH_CLIENT_ID }}

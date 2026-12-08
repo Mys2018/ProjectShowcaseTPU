@@ -1,12 +1,12 @@
-import type {Messengers, User} from '@/entities/user/model/types';
+import type {Messengers, User} from '@/entities/user';
 import EmailIcon from '@/shared/ui/icons/email.svg?react';
 import EditIcon from '@/shared/ui/icons/edit.svg?react';
 import BigInfoIcon from '@/shared/ui/icons/big_info.svg?react';
-import { LinkBlock } from '@/shared/ui/link-block/LinkBlock';
+import { LinkBlock } from '@/features/edit-profile-contacts';
 import styles from './ProfileHeader.module.css';
 
 import { useModalStore } from '@/shared/model';
-import {Avatar} from "@/entities/user/ui/avatar/Avatar.tsx";
+import {Avatar} from "@/entities/user";
 import { getAvatarRoleInfo } from '@/entities/user';
 
 interface ProfileHeaderProps {

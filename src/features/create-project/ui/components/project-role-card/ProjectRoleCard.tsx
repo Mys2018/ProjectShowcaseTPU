@@ -1,18 +1,15 @@
 import { useState } from 'react';
 import styles from './ProjectRoleCard.module.css';
-import type { CreateProjectForm } from '@/features/create-project';
-// import FullStarIcon from '@/shared/ui/icons/full_star.svg?react';
-import { MyCompetenciesModal } from '@/features/my-competencies/ui/MyCompetenciesModal.tsx';
-import type { Skill } from '@/entities/skill';
+import type { CreateProjectForm } from '../../../model/useProjectWizard';
+import { SkillPicker, type Skill } from '@/entities/skill';
 import Cross from '@/shared/ui/icons/cross.svg?react';
 import Pencil from '@/shared/ui/icons/pencil.svg?react';
 import MoreIcon from '@/shared/ui/icons/more.svg?react';
 import CopyIcon from '@/shared/ui/icons/copyCompetency.svg?react';
 import DeleteIcon from '@/shared/ui/icons/fillDelete.svg?react';
-// import compStyles from '@/features/my-competencies/ui/MyCompetencies.module.css';
 
-import {PopupMenu} from "@/shared/ui/popup-menu/PopupMenu.tsx";
-import {Checkbox} from "@/shared";
+import {PopupMenu} from "@/shared/ui/popup-menu";
+import { Checkbox } from "@/shared/ui/fields/checkbox";
 
 interface ProjectRoleCardProps {
   form: CreateProjectForm;
@@ -166,10 +163,10 @@ export function ProjectRoleCard({ form, index, globalSkills, isBlink }: ProjectR
                           }
 
                           {popoverOpen && (
-                            <MyCompetenciesModal
-                              currentFullSkills={globalSkills.filter(g => g.roleTypeId === role.roleTypeId && !skills.find((s) => s.id === g.id))}
-                              addSkill={handleAddSkill}
-                              setPopoverOpenFor={() => setPopoverOpen(false)}
+                            <SkillPicker
+                              skills={globalSkills.filter(g => g.roleTypeId === role.roleTypeId && !skills.find((s) => s.id === g.id))}
+                              onSelect={handleAddSkill}
+                              onClose={() => setPopoverOpen(false)}
                             />
                           )}
 

@@ -1,4 +1,4 @@
-import { ImageSkeleton, TextSkeleton } from '@/shared'
+import { ImageSkeleton, TextSkeleton } from '@/shared/ui/skeleton'
 import styles from './ProfileHeader.module.css'
 
 export const ProfileHeaderSkeleton = () => {

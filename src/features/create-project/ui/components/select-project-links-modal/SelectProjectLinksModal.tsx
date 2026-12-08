@@ -1,11 +1,11 @@
-import { Modal } from '@/shared/ui/modals/modal/Modal.tsx';
+import { Modal } from '@/shared/ui/modals/modal';
 import { useEffect, useState, useMemo } from 'react';
-import { Checkbox } from '@/shared/ui/fields/checkbox/Checkbox.tsx';
-import { ModalFooter } from '@/shared/ui/modals/modal-footer/ModalFooter.tsx';
-import { Skeleton, TextSkeleton } from '@/shared';
+import { Checkbox } from '@/shared/ui/fields/checkbox';
+import { ModalFooter } from '@/shared/ui/modals/modal-footer';
+import { Skeleton, TextSkeleton } from '@/shared/ui/skeleton';
 import styles from './SelectProjectLinksModal.module.css';
-import {usePlatforms} from "@/entities/platforms/api/queries.ts";
-import type {Category, Platform} from "@/entities/platforms/model/types.ts";
+import {usePlatforms} from "@/entities/platforms";
+import type {Category, Platform} from "@/entities/platforms";
 
 interface SelectProjectLinksModalProps {
   isOpen: boolean;

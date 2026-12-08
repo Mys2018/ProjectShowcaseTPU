@@ -1,14 +1,25 @@
 export { queryKeys as userKeys } from './api/queryKeys'
 export { login, logout, getUsers, getMyScores } from './api/requests'
-export { useAuthStatus, useMe, useUserById, useSearchUsers, useMyScores } from './api/queries'
+export { useAuthStatus, useMe, useUserById, useSearchUsers, useMyScores, useUpdateProfileMeta } from './api/queries'
 export { type AuthStatusResponse, type OAuthExchangeParams, type GetUsersRequest, type GetUsersResponse } from './api/types'
-export { useAuthStore } from './model/store/useAuthStore'
+export { useAuthStore, type AuthStatus } from './model/store/useAuthStore'
 export { usePreferencesStore } from './model/store/usePreferencesStore'
-export { type User, type UserBase, type UserBaseDto, type UserCard, type UserCardDto, type UserDto, type UserRole, type UserSwitchableRole, type StudentScoreResponse } from './model/types'
-export * from './lib/roles'
+export type {
+  CompetenceDto,
+  Messengers,
+  MessengerType,
+  StudentScoreResponse,
+  User,
+  UserBase,
+  UserBaseDto,
+  UserCard,
+  UserCardDto,
+  UserDto,
+  UserRole,
+  UserSwitchableRole,
+} from './model/types'
+export { getHighestRole, getSwitchableRoles } from './lib/roles'
 export { useIsProfileFilled } from './lib/useIsProfileFilled.ts'
 export { getAvatarRoleInfo } from './lib/getAvatarRoleInfo.ts'
-export { getMemberRoleName, type ProjectRoleLike, type ProjectLike } from './lib/getMemberRoleName.ts'
 export { placeholderUser, ROLES_TRANSLATIONS } from './config/constants'
-export { TeamMemberCard } from './ui/team-member-card/TeamMemberCard.tsx'
-export * from './ui'
+export { Avatar, TeamUserCard, UserGroup, UserGroupSkeleton, UserRow, UserRowSkeleton } from './ui'

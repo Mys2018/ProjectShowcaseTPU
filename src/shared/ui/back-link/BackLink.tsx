@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import styles from './BackLink.module.css';
 import BackIcon from '../icons/back.svg?react';
-import { useBack } from '../../model/usePageHistory';
+import { useBack } from '../../model';
 
 interface BackLinkProps {
   /** Куда вернуть, если пользователь пришёл по прямой ссылке и истории нет. */

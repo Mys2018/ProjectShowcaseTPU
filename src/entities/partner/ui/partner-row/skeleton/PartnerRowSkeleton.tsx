@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import styles from '../PartnerRow.module.css'
 import s from './PartnerRowSkeleton.module.css'
-import { ImageSkeleton, TextSkeleton } from '@/shared'
+import { ImageSkeleton, TextSkeleton } from '@/shared/ui/skeleton'
 
 interface PartnerRowSkeletonProps {
   clickable?: boolean

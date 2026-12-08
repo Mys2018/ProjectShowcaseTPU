@@ -1,21 +1,23 @@
 import { useEffect, useState } from 'react';
 import styles from './MyCompetenciesList.module.css';
-import { MyCompetencies } from "@/features/my-competencies/ui/MyCompetencies.tsx";
+import { MyCompetencies } from './MyCompetencies';
 import Plus from '@/shared/ui/icons/plus.svg?react';
 import Pencil from '@/shared/ui/icons/pencil.svg?react';
-import { EmptyStateBlock, FooterBlockFields } from "@/shared";
-import { useSkillsStore } from "@/features/my-competencies/model/store/useSkillsStore.ts";
-import { useModalStore, useProfileEditStore } from "@/shared/model";
-import { useUpdateProfileMeta } from '@/entities/user/api/queries';
+import { EmptyStateBlock } from "@/shared/ui/empty-state-block";
+import { FooterBlockFields } from "@/shared/ui/footer-block-fields";
+import { useSkillsStore } from '../model/store/useSkillsStore';
+import { useModalStore } from "@/shared/model";
+import { useUpdateProfileMeta } from '@/entities/user';
 import { useSkills } from '@/entities/skill';
-import type { CompetenceDto } from '@/entities/user/model/types';
+import type { CompetenceDto } from '@/entities/user';
 
 type MyCompetenciesListProps = {
   savedSkills?: CompetenceDto[];
   readonly?: boolean;
+  onEditStateChange?: (state: { hasUnsavedChanges: boolean } | null) => void;
 };
 
-export function MyCompetenciesList({ savedSkills, readonly = false }: MyCompetenciesListProps) {
+export function MyCompetenciesList({ savedSkills, readonly = false, onEditStateChange }: MyCompetenciesListProps) {
   const {
     draftData,
     isEditing,
@@ -34,23 +36,21 @@ export function MyCompetenciesList({ savedSkills, readonly = false }: MyCompeten
     getSkillsForCompetence,
   } = useSkillsStore();
 
-  const { setActiveEditBlock, setHasUnsavedChanges } = useProfileEditStore();
   const { openModal, closeModal } = useModalStore();
   const { mutate: updateProfile, isPending } = useUpdateProfileMeta();
   const { data: globalSkillsData } = useSkills();
   const [showSaveError, setShowSaveError] = useState(false);
 
   const handleStartEditing = () => {
-    setActiveEditBlock('competencies');
-    setHasUnsavedChanges(hasChanges);
+    onEditStateChange?.({ hasUnsavedChanges: hasChanges });
     startEditing();
   };
 
   useEffect(() => {
     if (isEditing) {
-      setHasUnsavedChanges(hasChanges);
+      onEditStateChange?.({ hasUnsavedChanges: hasChanges });
     }
-  }, [isEditing, hasChanges, setHasUnsavedChanges]);
+  }, [isEditing, hasChanges, onEditStateChange]);
 
   const handleCancelEditing = () => {
     if (hasChanges) {
@@ -61,8 +61,7 @@ export function MyCompetenciesList({ savedSkills, readonly = false }: MyCompeten
         onDecline: () => {
           closeModal();
           cancelEditing();
-          setActiveEditBlock(null);
-          setHasUnsavedChanges(false);
+          onEditStateChange?.(null);
         },
         onConfirm: () => {
           closeModal();
@@ -71,8 +70,7 @@ export function MyCompetenciesList({ savedSkills, readonly = false }: MyCompeten
       });
     } else {
       cancelEditing();
-      setActiveEditBlock(null);
-      setHasUnsavedChanges(false);
+      onEditStateChange?.(null);
     }
   };
 
@@ -115,8 +113,7 @@ export function MyCompetenciesList({ savedSkills, readonly = false }: MyCompeten
       {
         onSuccess: () => {
           saveChanges();
-          setActiveEditBlock(null);
-          setHasUnsavedChanges(false);
+          onEditStateChange?.(null);
         }
       }
     );

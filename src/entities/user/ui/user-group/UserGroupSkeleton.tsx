@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import styles from './UserGroup.module.css'
-import { ImageSkeleton } from '@/shared'
+import { ImageSkeleton } from '@/shared/ui/skeleton'
 
 interface UserGroupSkeletonProps {
   className?: string

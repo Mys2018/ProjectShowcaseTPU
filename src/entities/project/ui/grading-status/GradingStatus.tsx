@@ -1,11 +1,11 @@
 import styles from './GradingStatus.module.css'
-import type { GradingState } from "@/entities/project";
+import type { GradingState } from '../../model/types';
 import InfoIcon from '@/shared/ui/icons/help_icons.svg?react'
 import BigInfoIcon from '@/shared/ui/icons/big_info.svg?react'
 import ProjectLockIcon from '@/shared/ui/icons/project_lock.svg?react'
 import clsx from "clsx";
-import { WhiteOutlineButton } from "@/shared";
-import { InfoTooltip } from "@/shared/ui";
+import { WhiteOutlineButton } from "@/shared/ui/elements/buttons";
+import { InfoTooltip } from "@/shared/ui/info-tooltip";
 
 interface GradingStatusProps {
   type: GradingState

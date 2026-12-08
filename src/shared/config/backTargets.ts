@@ -39,9 +39,7 @@ const TARGETS: Array<[path: string, label: string]> = [
   [ROUTES.PROFILE.BY_ID, 'Профиль студента'],
   [ROUTES.PROFILE.BASE, 'Мой профиль'],
 
-  // Страницы уведомлений ещё нет ни в роутере, ни в ROUTES — строка из дерева
-  // страниц лежит заранее, чтобы при её появлении кнопку не пришлось трогать.
-  ['/notifications', 'Уведомления'],
+  [ROUTES.NOTIFICATION.BASE, 'Уведомления'],
 
   [ROUTES.MAIN, 'Моя платформа']
 ]
@@ -62,6 +60,11 @@ const matches = (pattern: string, path: string) => {
   return p.length === a.length && p.every((seg, i) => seg.startsWith(':') || seg === a[i])
 }
 
+const splitRoute = (url: string): [path: string, hash: string] => {
+  const hashStart = url.indexOf('#')
+  return hashStart === -1 ? [url, ''] : [url.slice(0, hashStart), url.slice(hashStart)]
+}
+
 /**
  * Название страницы по её адресу. `url` — путь вместе с хэшем, потому что
  * разделы «Моей платформы» различаются только хэшем.
@@ -70,10 +73,10 @@ const matches = (pattern: string, path: string) => {
  * вызывающий код в этом случае уходит на фолбэк.
  */
 export const backLabel = (url: string): string | null => {
-  const [path, hash] = [url.split('#')[0], url.includes('#') ? `#${url.split('#')[1]}` : '']
+  const [path, hash] = splitRoute(url)
   const found = TARGETS.find(([pattern]) => {
-    const [pPath, pHash] = [pattern.split('#')[0], pattern.includes('#') ? `#${pattern.split('#')[1]}` : '']
-    return matches(pPath, path) && pHash === hash
+    const [patternPath, patternHash] = splitRoute(pattern)
+    return patternHash === hash && matches(patternPath, path)
   })
   return found ? found[1] : null
 }

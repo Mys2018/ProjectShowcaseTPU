@@ -1,7 +1,7 @@
 import styles from './ProjectPageSkeleton.module.css'
 import { BackLink } from '@/shared/ui/back-link'
-import { ROUTES } from '@/shared'
-import { ImageSkeleton, TextSkeleton } from '@/shared'
+import { ROUTES } from '@/shared/config'
+import { ImageSkeleton, TextSkeleton } from '@/shared/ui/skeleton'
 import { UserRowSkeleton } from '@/entities/user'
 
 interface ProjectPageSkeletonProps {
@@ -11,7 +11,7 @@ interface ProjectPageSkeletonProps {
 export function ProjectPageSkeleton({ isMobile }: ProjectPageSkeletonProps) {
   if (isMobile) {
     return (
-      <main className={styles.mobileMain} aria-busy="true" aria-label="Загрузка проекта">
+      <div className={styles.mobileMain} aria-busy="true" aria-label="Загрузка проекта">
         <section className={styles.mobileTopBlock}>
           <div className={styles.tagRow}>
             <ImageSkeleton className={styles.tagChip} />
@@ -38,12 +38,12 @@ export function ProjectPageSkeleton({ isMobile }: ProjectPageSkeletonProps) {
             <TextSkeleton rows={4} />
           </div>
         </div>
-      </main>
+      </div>
     )
   }
 
   return (
-    <main className={styles.desktopMain} aria-busy="true" aria-label="Загрузка проекта">
+    <div className={styles.desktopMain} aria-busy="true" aria-label="Загрузка проекта">
       <BackLink fallback={ROUTES.PROJECTS.RECRUITMENT} className={styles.headerLeft} />
 
       <aside className={styles.leftWidgets}>
@@ -94,6 +94,6 @@ export function ProjectPageSkeleton({ isMobile }: ProjectPageSkeletonProps) {
           <UserRowSkeleton />
         </div>
       </aside>
-    </main>
+    </div>
   )
 }

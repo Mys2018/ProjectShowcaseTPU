@@ -13,7 +13,8 @@ import {
 import { getSortedTags, TagBadgeList } from '@/entities/tag'
 import { CompetencyBadgeList } from '@/entities/competency'
 import { PartnerRow } from '@/entities/partner'
-import { buildRoute, ProjectSkeleton } from '@/shared'
+import { buildRoute } from '@/shared/config'
+import { ProjectSkeleton } from '@/shared/ui/skeleton'
 import NoProjectsSVG from '@/shared/assets/no_projects.svg?react'
 
 const fallbackProjectsData = { projects: [], total: 0 }

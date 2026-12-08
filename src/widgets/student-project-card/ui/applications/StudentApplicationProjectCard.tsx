@@ -3,6 +3,7 @@ import styles from './StudentApplicationProjectCard.module.css'
 import { CancelApplicationButton } from '@/features/cancel-application'
 import { PartnerRow } from '@/entities/partner'
 import {
+  getMemberRoleName,
   getPublicProjectStatus,
   ProjectCardHorizontal,
   ProjectCardTeam,
@@ -10,10 +11,13 @@ import {
   useProjectTeam
 } from '@/entities/project'
 import { getSortedTags, TagBadgeList } from '@/entities/tag'
-import { useUserById, TeamUserCard, Avatar, getAvatarRoleInfo, useMe, getMemberRoleName } from '@/entities/user'
+import { useUserById, TeamUserCard, Avatar, getAvatarRoleInfo, useMe } from '@/entities/user'
 import { ApplicationStatusBadge, type Application } from '@/entities/application'
 import { CompetencyRow, isPseudoRole, useCompetencies } from '@/entities/competency'
-import {ClockIcon, ImageSkeleton, mapDateToLocalString, ProjectSkeleton, ROUTES, TextSkeleton} from '@/shared'
+import { ClockIcon } from '@/shared/ui/icons'
+import { ImageSkeleton, ProjectSkeleton, TextSkeleton } from '@/shared/ui/skeleton'
+import { mapDateToLocalString } from '@/shared/lib/date'
+import { ROUTES } from '@/shared/config'
 import {useNavigate} from "react-router-dom";
 
 interface StudentApplicationProjectCardProps {

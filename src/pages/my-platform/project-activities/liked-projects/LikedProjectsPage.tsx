@@ -3,7 +3,7 @@ import { ProjectsGrid } from '@/widgets/projects-grid'
 import { NoProjectsFallback } from '@/entities/project'
 import MyLikes from '@/shared/assets/no_liked_projects.svg?react'
 import {useNavigate} from "react-router-dom";
-import {ROUTES} from "@/shared";
+import { ROUTES } from "@/shared/config";
 
 export function LikedProjectsPage() {
 

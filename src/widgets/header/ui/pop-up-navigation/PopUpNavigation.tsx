@@ -14,7 +14,12 @@ import {
   UserRowSkeleton,
   type UserSwitchableRole
 } from '@/entities/user'
-import { assertNever, ChevronRightIcon, MOBILE_BREAKPOINT, PopupMenu, QuestionIcon, ROUTES, useModalStore } from '@/shared'
+import { assertNever } from '@/shared/lib'
+import { ChevronRightIcon, QuestionIcon } from '@/shared/ui/icons'
+import { MOBILE_BREAKPOINT } from '@/shared/lib/hooks'
+import { PopupMenu } from '@/shared/ui/popup-menu'
+import { ROUTES } from '@/shared/config'
+import { useModalStore } from '@/shared/model'
 
 type RoleSection = {
   id: string

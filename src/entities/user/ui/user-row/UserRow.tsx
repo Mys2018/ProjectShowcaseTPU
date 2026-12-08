@@ -2,7 +2,7 @@ import styles from './UserRow.module.css'
 import type { ComponentPropsWithoutRef } from 'react'
 import type { User } from '../../model/types'
 import {useNavigate} from "react-router-dom";
-import { buildRoute, ROUTES } from "@/shared";
+import { buildRoute, ROUTES } from "@/shared/config";
 
 interface UserRowProps extends ComponentPropsWithoutRef<'div'> {
   user: User

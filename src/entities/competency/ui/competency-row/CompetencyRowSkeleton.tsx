@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import styles from './CompetencyRow.module.css'
-import { ImageSkeleton, TextSkeleton } from '@/shared'
+import { ImageSkeleton, TextSkeleton } from '@/shared/ui/skeleton'
 
 interface CompetencyRowSkeletonProps {
   className?: string

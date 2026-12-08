@@ -1,10 +1,8 @@
 import { useMemo } from 'react';
-import type { GradingState } from './types';
+import { resolveProjectGrading, type ProjectGradingStatus } from './projectGrading';
 import { useProjectSprints, useSprintsGradingStatus } from '../api';
 
-export interface ProjectGradingResult {
-  state: GradingState;
-  unratedCount: number;
+export interface ProjectGradingResult extends ProjectGradingStatus {
   isLoading: boolean;
   isError: boolean;
 }
@@ -65,85 +63,7 @@ export const useProjectGrading = (
       };
     }
 
-    // 1. Если хотя бы один спринт просрочен и заблокирован — блокируется всё оценивание проекта
-    const hasBlocked = gradings.some(g => g.overallState === 'BlockedOverdue');
-    if (hasBlocked) {
-      return {
-        state: 'BlockedOverdue',
-        unratedCount: 0,
-        isLoading: false,
-        isError: false,
-      };
-    }
-
-    // 2. Ищем текущий спринт
-    const currentSprint =
-      sprints.find(s => s.isCurrent) ||
-      [...sprints]
-        .filter(s => s.startDate <= today)
-        .sort((a, b) => a.startDate.localeCompare(b.startDate))
-        .pop();
-
-    if (!currentSprint) {
-      return {
-        state: 'LockedBeforeMidweek',
-        unratedCount: 0,
-        isLoading: false,
-        isError: false,
-      };
-    }
-
-    const currentGrading = gradings.find(g => g.sprintId === currentSprint.id);
-
-    if (!currentGrading) {
-      return {
-        state: 'LockedBeforeMidweek',
-        unratedCount: 0,
-        isLoading: false,
-        isError: false,
-      };
-    }
-
-    const state = currentGrading.overallState;
-
-    // Считаем количество неоценённых ячеек/студентов
-    let unratedCount = 0;
-    const students = currentGrading.students ?? [];
-
-    if (students.length > 0) {
-      for (const student of students) {
-        for (const week of student.weeks ?? []) {
-          if (
-            (week.hours == null || week.hours === undefined) &&
-            (week.state === 'Open' ||
-              week.state === 'WarningNeedsGrading' ||
-              week.state === 'DangerNeedsGrading')
-          ) {
-            unratedCount++;
-          }
-        }
-      }
-    } else {
-      // Фолбэк, если список студентов внутри grading не передан
-      unratedCount = state === 'DangerNeedsGrading' ? 10 : 5;
-    }
-
-    // Если всё уже оценено (unratedCount === 0), но статус не Closed/BlockedOverdue
-    if (unratedCount === 0 && state !== 'BlockedOverdue' && state !== 'LockedBeforeMidweek') {
-      return {
-        state: 'Closed',
-        unratedCount: 0,
-        isLoading: false,
-        isError: false,
-      };
-    }
-
-    return {
-      state,
-      unratedCount,
-      isLoading: false,
-      isError: false,
-    };
+    return { ...resolveProjectGrading(sprints, gradings, today), isLoading: false, isError: false };
   }, [
     enabled,
     projectId,

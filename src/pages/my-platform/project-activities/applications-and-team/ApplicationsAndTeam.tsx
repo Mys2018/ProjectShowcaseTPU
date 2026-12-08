@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import styles from './ApplicationsAndTeam.module.css'
-import { ApplicationsPanel } from '@/features/manage-applications'
-import { MiniProjectCard, useCuratedProjects } from '@/entities/project'
-import { ProjectSkeleton } from '@/shared'
+import { ApplicationsPanel } from '@/widgets/applications-panel'
+import { useCuratedProjects } from '@/entities/project'
+import { MiniProjectCard } from '@/widgets/mini-project-card'
+import { ProjectSkeleton } from '@/shared/ui/skeleton'
 
 export const ApplicationsAndTeam = () => {
   const { data: projects, isLoading: isProjectsLoading } = useCuratedProjects({ limit: 100 })
@@ -19,8 +20,10 @@ export const ApplicationsAndTeam = () => {
     }
   }, [searchParams, location.state])
 
-  // Только проекты на этапе набора — архив/завершённые/в работе сюда не попадают.
-  const projectList = (projects?.projects || []).filter((p) => p.status === 'Recruiting')
+  // Только проекты на этапе набора (в т.ч. с заполненными местами) — архив/завершённые/в работе сюда не попадают.
+  const projectList = (projects?.projects || []).filter(
+    (p) => p.status === 'Recruiting' || p.status === 'RecruitmentCompleted'
+  )
   const activeProjectId = (selectedProjectId && projectList.some((p) => p.id === selectedProjectId))
     ? selectedProjectId
     : (projectList[0]?.id || null)
@@ -52,7 +55,7 @@ export const ApplicationsAndTeam = () => {
         )}
       </aside>
 
-      <main className={styles.main}>
+      <div className={styles.main}>
         {isProjectsLoading ? (
           <div className={styles.emptyMain} aria-busy="true">
             <ProjectSkeleton style={{ width: '100%', height: 300, borderRadius: 20 }} />
@@ -64,7 +67,7 @@ export const ApplicationsAndTeam = () => {
             <p>{projectList.length === 0 ? 'Нет проектов на этапе набора' : 'Выберите проект для управления откликами'}</p>
           </div>
         )}
-      </main>
+      </div>
     </>
   )
 }

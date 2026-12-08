@@ -7,7 +7,8 @@ import type {
   ApplicationStatus
 } from '../model/types'
 import { mapListApplicationsResponse } from '../lib/mappers'
-import { api, ENDPOINTS } from '@/shared'
+import { api } from '@/shared/api'
+import { ENDPOINTS } from '@/shared/config'
 
 export const getApplications = async (params: GetApplicationsQueryParams): Promise<ListApplicationsResponse> => {
   const response = await api.get<ListApplicationsResponseDto>(ENDPOINTS.APPLICATIONS, {

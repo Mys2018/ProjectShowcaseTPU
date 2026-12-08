@@ -4,7 +4,7 @@ import type { ProjectCardData } from '../../model/types'
 import { ProjectMainInfo } from './main/ProjectMainInfo'
 import { ProjectPrd } from './prd/ProjectPrd'
 import { ProjectResources } from './resources/ProjectResources'
-import { Section } from '@/shared'
+import { Section } from '@/shared/ui/section'
 
 interface ProjectInfoProps {
   project: ProjectCardData

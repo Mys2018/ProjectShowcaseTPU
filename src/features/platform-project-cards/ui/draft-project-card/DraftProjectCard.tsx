@@ -2,21 +2,20 @@ import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import clsx from 'clsx'
 import styles from './DraftProjectCard.module.css'
-import { ProjectCardHorizontal } from '@/entities/project'
-import { TagBadgeList } from '@/entities/tag'
 import {
+  ProjectCardHorizontal,
   mapDraftToProjectCardData,
   getDraftProgress,
-  type ProjectDraftResponse,
-} from '@/entities/draft'
+  type ProjectDraft,
+} from '@/entities/project'
+import { TagBadgeList } from '@/entities/tag'
 import { OutlineButton } from '@/shared/ui/elements/buttons'
-import { ROUTES } from '@/shared'
-import { ProgressBlock } from '@/shared/ui/create-project-progress-widget/CreateProjectProgressWidget.tsx'
+import { ROUTES } from '@/shared/config'
+import { StepProgressBadge } from '@/shared/ui/step-progress-badge'
 import {PartnerRow, PartnerRowSkeleton, usePartnerById} from '@/entities/partner'
-import type { CreateProjectFormValues } from '@/features/create-project'
 
 export interface DraftProjectCardProps {
-  draft: ProjectDraftResponse | Partial<CreateProjectFormValues> | null | undefined
+  draft: ProjectDraft
   className?: string
   onContinue?: () => void
 }
@@ -68,21 +67,21 @@ export const DraftProjectCard = ({ draft, className, onContinue }: DraftProjectC
       sideSlot={
         <div className={styles.progress}>
           <div className={styles.progressRow}>
-            <ProgressBlock step={3} progress={progress.steps[3]} />
+            <StepProgressBadge step={3} progress={progress.steps[3]} />
             <p className={!progress.steps[3] ? styles.empty : ''}>
               Требования к продукту
             </p>
           </div>
 
           <div className={styles.progressRow}>
-            <ProgressBlock step={4} progress={progress.steps[4]} />
+            <StepProgressBadge step={4} progress={progress.steps[4]} />
             <p className={!progress.steps[4] ? styles.empty : ''}>
               Компетенции
             </p>
           </div>
 
           <div className={styles.progressRow}>
-            <ProgressBlock step={5} progress={progress.steps[5]} />
+            <StepProgressBadge step={5} progress={progress.steps[5]} />
             <p className={!progress.steps[5] ? styles.empty : ''}>
               Даты и ресурсы
             </p>

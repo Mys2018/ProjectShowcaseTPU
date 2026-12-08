@@ -1,12 +1,12 @@
 import type { CreateProjectForm, StepErrors, CreateProjectFormValues } from '../../../model/useProjectWizard.ts';
 import type { DeepKeys } from '@tanstack/react-form';
-import { BigTextFieldForm, SmallTextFieldForm } from '@/shared/ui/fields/text-field/TextField.tsx';
+import { BigTextFieldForm, SmallTextFieldForm } from '@/shared/ui/fields/text-field';
 
 type FieldName = DeepKeys<CreateProjectFormValues>;
 import clsx from 'clsx';
 import TrashIcon from '@/shared/ui/icons/trash.svg?react';
 import styles from './TargetAudienceList.module.css';
-import {AddOutlineButton} from "@/shared";
+import { AddOutlineButton } from "@/shared/ui/elements/buttons";
 
 interface TargetAudienceListProps {
   form: CreateProjectForm;

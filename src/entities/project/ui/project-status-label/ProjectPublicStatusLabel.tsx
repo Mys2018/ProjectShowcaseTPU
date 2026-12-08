@@ -28,7 +28,7 @@ export const ProjectPublicStatusLabel = ({ status, variant = 'desktop' }: Projec
   return (
     <span className={clsx(styles.status, styles[status], variant === 'panel' && styles.panel)}>
       {Icon && <Icon className={styles.className} />}
-      <p className={styles.label}>{getProjectStatusTranslation(status)}</p>
+      <span className={styles.label}>{getProjectStatusTranslation(status)}</span>
     </span>
   )
 }

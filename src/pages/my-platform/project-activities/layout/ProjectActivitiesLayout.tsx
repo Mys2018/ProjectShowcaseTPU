@@ -10,7 +10,7 @@ import { ParticipantsGrading } from '../participants-grading/ParticipantsGrading
 import { ProjectModerationPage } from '../project-moderation/ProjectModerationPage'
 import { ProjectActivitiesTabs } from '@/widgets/project-activities-tabs'
 import { BackLink } from '@/shared/ui/back-link'
-import { ROUTES } from '@/shared'
+import { ROUTES } from '@/shared/config'
 
 export function ProjectActivitiesLayout() {
   const location = useLocation()

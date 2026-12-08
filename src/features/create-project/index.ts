@@ -1,11 +1,12 @@
 export { ProjectInfoStep } from './ui/ProjectInfoStep.tsx'
+export { CreateProjectProgressWidget } from './ui/progress/CreateProjectProgressWidget'
+export { AddCheckpointsModal } from './ui/add-checkpoints-modal/AddCheckpointsModal'
+export { SelectProjectLinksModal } from './ui/components/select-project-links-modal/SelectProjectLinksModal'
+export { mapProjectToDraftValues } from './model/mapProjectToDraftValues'
 export {
   useProjectWizard,
-  calculateProjectWizardProgress,
   type CreateProjectFormValues,
   type CreateProjectForm,
   type StepErrors,
-  type WizardProgress,
-  type WizardStepProgress,
 } from './model/useProjectWizard.ts'
 

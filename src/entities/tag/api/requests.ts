@@ -1,7 +1,8 @@
 import type { TagGroup } from '../model/types'
 import type { GetTagsResponse } from './types'
 import { mapTagDto } from '../lib/mappers'
-import { api, ENDPOINTS } from '@/shared'
+import { api } from '@/shared/api'
+import { ENDPOINTS } from '@/shared/config'
 
 export const getTags = async (): Promise<TagGroup[]> => {
   try {

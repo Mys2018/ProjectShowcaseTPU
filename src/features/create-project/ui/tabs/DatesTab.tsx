@@ -3,8 +3,11 @@ import styles from "./Tabs.module.css";
 import type { CreateProjectForm, StepErrors } from '../../model/useProjectWizard';
 import { CheckpointsBlock } from "../components/checkpoints-block/CheckpointsBlock.tsx";
 import { RequirementList } from "../components/requirement-list/RequirementList.tsx";
-import { EmptyStateBlock, InfoTooltip, mapDateToBackendString, useModalStore } from "@/shared";
-import type { Platform } from "@/entities/platforms/model/types.ts";
+import { EmptyStateBlock } from "@/shared/ui/empty-state-block";
+import { InfoTooltip } from "@/shared/ui/info-tooltip";
+import { mapDateToBackendString } from "@/shared/lib/date";
+import { useModalStore } from "@/shared/model";
+import type { Platform } from "@/entities/platforms";
 import { useCurrentCheckpoints } from "@/entities/checkpoint";
 import {TooltipsText} from "@/shared/constants";
 

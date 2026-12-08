@@ -1,5 +1,5 @@
 import styles from './BlockedGradingModal.module.css';
-import { Modal } from '@/shared/ui/modals/modal/Modal';
+import { Modal } from '@/shared/ui/modals/modal';
 import { FilledButton } from '@/shared/ui/elements/buttons';
 
 export interface BlockedGradingModalProps {

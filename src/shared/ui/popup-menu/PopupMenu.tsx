@@ -1,6 +1,6 @@
 import styles from './PopupMenu.module.css'
 import {type ReactNode, useRef, useState} from "react";
-import {useClickOutside} from "@/shared/lib/hooks/useClickOutside.ts";
+import {useClickOutside} from "@/shared/lib/hooks";
 import clsx from "clsx";
 
 interface PopupMenuProps {

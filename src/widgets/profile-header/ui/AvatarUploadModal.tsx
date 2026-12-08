@@ -1,5 +1,5 @@
 import styles from './AvatarUploadModal.module.css';
-import { Modal } from '@/shared/ui/modals/modal/Modal';
+import { Modal } from '@/shared/ui/modals/modal';
 import {GreyButton, FilledButton} from "@/shared/ui/elements/buttons";
 
 interface AvatarUploadModalProps {

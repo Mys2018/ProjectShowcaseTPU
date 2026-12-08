@@ -8,8 +8,9 @@ import {
   applicationKeys,
 } from '@/entities/application'
 import {NoProjectsFallback, projectQueryKeys} from '@/entities/project'
-import { InviteRow, InviteRowSkeleton } from '@/entities/application/ui'
-import { ROUTES } from '@/shared'
+import { InviteRow } from './ui/InviteRow'
+import { InviteRowSkeleton } from './ui/InviteRowSkeleton'
+import { ROUTES } from '@/shared/config'
 import { BackLink } from '@/shared/ui/back-link'
 import NoNotif from '@/shared/assets/No_Invites_state.svg?react'
 import {useNavigate} from "react-router-dom";
@@ -75,7 +76,7 @@ export const NotificationsPage = () => {
 
   return (
     <div className={styles.wrapper}>
-      <main className={styles.mainContent}>
+      <div className={styles.mainContent}>
         <BackLink fallback={ROUTES.MAIN} className={styles.headerLeft} />
 
         <section className={styles.pageTitle}>
@@ -134,7 +135,7 @@ export const NotificationsPage = () => {
             />
           )}
         </section>
-      </main>
+      </div>
     </div>
   )
 }

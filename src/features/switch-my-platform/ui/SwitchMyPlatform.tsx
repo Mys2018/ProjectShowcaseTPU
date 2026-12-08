@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom';
-import { ROUTES } from '@/shared';
-import { RouterTabs, type TabItem } from '@/shared/ui';
+import { ROUTES } from '@/shared/config';
+import { RouterTabs, type TabItem } from '@/shared/ui/router-tabs';
 
 const MY_PLATFORMS_TABS: TabItem[] = [
     { label: 'Главная', to: ROUTES.MAIN },

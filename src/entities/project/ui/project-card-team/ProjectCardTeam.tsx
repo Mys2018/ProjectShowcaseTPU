@@ -1,10 +1,9 @@
-/* eslint-disable fsd/no-cross-slice-dependency */
-/* eslint-disable fsd/forbidden-imports */
 import { type ReactNode } from 'react';
 import clsx from 'clsx';
-import { ProjectTeamPopup } from '../project-team-popup/ProjectTeamPopup';
+import { AnchoredPopup } from '@/shared/ui/anchored-popup';
 import styles from './ProjectCardTeam.module.css';
-import { Avatar, getAvatarRoleInfo, getMemberRoleName, TeamUserCard, UserGroup, useUserById, type ProjectLike, type UserCard } from '@/entities/user';
+import { Avatar, getAvatarRoleInfo, TeamUserCard, UserGroup, useUserById, type UserCard } from '@/entities/user/@x/project';
+import { getMemberRoleName, type ProjectLike } from '../../lib/getMemberRoleName';
 
 /** @deprecated Use UserCard from '@/entities/user' instead */
 export type ProjectTeamMemberItem = UserCard;
@@ -76,7 +75,7 @@ export const ProjectCardTeam = ({
   return (
     <div className={clsx(styles.container, className)}>
       {label && <p className={styles.label}>{label}</p>}
-      <ProjectTeamPopup title={popupTitle} trigger={trigger} triggerOn="hover">
+      <AnchoredPopup title={popupTitle} trigger={trigger} triggerOn="hover">
         {children ?? (
           <div className={styles.defaultMemberList}>
             {members.map((member, index) => (
@@ -88,7 +87,7 @@ export const ProjectCardTeam = ({
             ))}
           </div>
         )}
-      </ProjectTeamPopup>
+      </AnchoredPopup>
     </div>
   );
 };

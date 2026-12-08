@@ -2,7 +2,7 @@ import styles from './ScoringTable.module.css'
 import { ScoringTable } from './ScoringTable'
 import { useProjectScoring } from '../model/useProjectScoring'
 
-import { ProjectSkeleton } from '@/shared'
+import { ProjectSkeleton } from '@/shared/ui/skeleton'
 
 export function ProjectScoringTable({ projectId }: { projectId: string }) {
   const { data, isLoading, isError } = useProjectScoring(projectId)

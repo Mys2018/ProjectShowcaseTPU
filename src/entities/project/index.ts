@@ -1,12 +1,64 @@
-export type { ProjectCardData, ProjectDirection, ProjectFormat, GetProjectsResponse } from './model/types'
-//export { MOCK_PROJECTS } from './model/mockProjects';
-export { typeProjectsLabel } from '@/shared/constants/type-project-label/typeProjectsLabel'
-
-export * from './ui'
-export * from './model/types'
-export * from './api'
+export { typeProjectsLabel } from './ui/project-format-badge/typeProjectsLabel'
+export {
+  CompletedProjects,
+  GradingStatus,
+  NoProjectsFallback,
+  NoRecruitingBlock,
+  ProjectCardHeader,
+  ProjectCardHorizontal,
+  ProjectCardTeam,
+  ProjectCardVertical,
+  ProjectInfo,
+  ProjectInnerStatus,
+  ProjectModerationStatus,
+  ProjectPublicStatusLabel,
+  ProjectReviewComment,
+} from './ui'
+export type {
+  CreateProjectDto,
+  CreateProjectRequestType,
+  GetProjectsQueryParams,
+  GetProjectsResponse,
+  GradingState,
+  PrdMeta,
+  ProjectCardData,
+  ProjectFormat,
+  ProjectSprint,
+  ProjectStatus,
+  ProjectTimesheetSummaryResponse,
+  SprintGradingStatus,
+  SprintHoursBatch,
+} from './model/types'
+export {
+  projectApi,
+  projectQueryKeys,
+  useAppliedProjects,
+  useCreateProject,
+  useCuratedProjects,
+  useDeleteDraft,
+  useLikedProjects,
+  useManagedProjects,
+  useParticipatingProjects,
+  useProjectDetails,
+  useProjectDraft,
+  useProjectReview,
+  useProjects,
+  useProjectSprints,
+  useProjectTeam,
+  useProjectTimesheetSummary,
+  useRemoveTeamMember,
+  useSaveDraft,
+  useSetProjectStatus,
+  useSprintsGradingStatus,
+  useSubmitSprintHours,
+  useUpdateProject,
+} from './api'
 export { getProjectFormatTranslation } from './lib/translations'
 export { getProjectDates } from './lib/getProjectDates'
+export { getMemberRoleName } from './lib/getMemberRoleName'
+export { mapDraftToProjectCardData } from './lib/mapDraftToProjectCardData'
+export { calculateProjectDraftProgress, getDraftProgress } from './model/draftProgress'
+export type { ProjectDraft, ProjectDraftProgress, ProjectDraftResponse } from './model/draft'
 export { PROJECT_FORMATS } from './model/constants'
 export { getProjectPlural, getScorePlural, getScoreWord } from './lib/plurals'
 export { getProjectTagBackground } from './lib/getProjectTagBackground'

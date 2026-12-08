@@ -1,4 +1,5 @@
-import { api, ENDPOINTS } from '@/shared'
+import { api } from '@/shared/api'
+import { ENDPOINTS } from '@/shared/config'
 import type {
   ComplaintSearchResponse,
   FileComplaintRequest,

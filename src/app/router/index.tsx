@@ -1,17 +1,23 @@
+import { lazy, Suspense, type ReactNode } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { RootRoute } from './RootRoute'
 import { ProtectedRoute } from './ProtectedRoute'
 import { RoleRoute } from './RoleRoute'
-import { LoginPage } from '@/pages/login-page/ui/LoginPage'
-import { MainLayout } from '@/pages/main-layout/ui/MainLayout'
-import { CatalogLayout, Catalog, ProjectPage } from '@/pages/catalog-layout'
-import { MyPlatformPage, ProjectActivitiesLayout } from '@/pages/my-platform'
-import { MyProfile } from '@/pages/my-profile'
-import { CreateProjectPage } from '@/pages/create-project'
-import { NotFoundPage } from '@/pages/not-found-page'
-import { SomeoneProfile } from '@/pages/someone-profile'
-import {NotificationsPage} from "@/pages/notifications-page";
-import { ROUTES } from '@/shared'
+import { MainLayout } from '@/pages/main-layout'
+import { CatalogLayout, Catalog } from '@/pages/catalog-layout'
+import { ROUTES } from '@/shared/config'
+
+const LoginPage = lazy(() => import('@/pages/login-page').then((m) => ({ default: m.LoginPage })))
+const ProjectPage = lazy(() => import('@/pages/catalog-layout').then((m) => ({ default: m.ProjectPage })))
+const MyPlatformPage = lazy(() => import('@/pages/my-platform').then((m) => ({ default: m.MyPlatformPage })))
+const ProjectActivitiesLayout = lazy(() => import('@/pages/my-platform').then((m) => ({ default: m.ProjectActivitiesLayout })))
+const MyProfile = lazy(() => import('@/pages/my-profile').then((m) => ({ default: m.MyProfile })))
+const CreateProjectPage = lazy(() => import('@/pages/create-project').then((m) => ({ default: m.CreateProjectPage })))
+const NotFoundPage = lazy(() => import('@/pages/not-found-page').then((m) => ({ default: m.NotFoundPage })))
+const SomeoneProfile = lazy(() => import('@/pages/someone-profile').then((m) => ({ default: m.SomeoneProfile })))
+const NotificationsPage = lazy(() => import('@/pages/notifications-page').then((m) => ({ default: m.NotificationsPage })))
+
+const withSuspense = (element: ReactNode) => <Suspense fallback={null}>{element}</Suspense>
 
 export const router = createBrowserRouter([
   {
@@ -19,7 +25,7 @@ export const router = createBrowserRouter([
     children: [
       {
         path: ROUTES.LOGIN,
-        element: <LoginPage />
+        element: withSuspense(<LoginPage />)
       },
       {
         path: ROUTES.MAIN,
@@ -30,11 +36,11 @@ export const router = createBrowserRouter([
             children: [
               {
                 index: true,
-                element: <MyPlatformPage />
+                element: withSuspense(<MyPlatformPage />)
               },
               {
                 path: ROUTES.ACTIVITY.BASE,
-                element: <ProjectActivitiesLayout />
+                element: withSuspense(<ProjectActivitiesLayout />)
               },
               {
                 path: ROUTES.MANAGE.BASE,
@@ -44,7 +50,7 @@ export const router = createBrowserRouter([
                 children: [
                   {
                     index: true,
-                    element: <ProjectActivitiesLayout />
+                    element: withSuspense(<ProjectActivitiesLayout />)
                   }
                 ]
               },
@@ -56,21 +62,21 @@ export const router = createBrowserRouter([
                 children: [
                   {
                     index: true,
-                    element: <ProjectActivitiesLayout />
+                    element: withSuspense(<ProjectActivitiesLayout />)
                   }
                 ]
               },
               {
                 path: ROUTES.PROJECTS.CREATE,
-                element: <CreateProjectPage />
+                element: withSuspense(<CreateProjectPage />)
               },
               {
                 path: ROUTES.PROFILE.BASE,
-                element: <MyProfile />
+                element: withSuspense(<MyProfile />)
               },
               {
                 path: ROUTES.NOTIFICATION.BASE,
-                element: <NotificationsPage/>
+                element: withSuspense(<NotificationsPage />)
               }
             ]
           },
@@ -92,19 +98,19 @@ export const router = createBrowserRouter([
               },
               {
                 path: ROUTES.PROJECTS.PROJECT,
-                element: <ProjectPage />
+                element: withSuspense(<ProjectPage />)
               }
             ]
           },
           {
             path: ROUTES.PROFILE.BY_ID,
-            element: <SomeoneProfile />
+            element: withSuspense(<SomeoneProfile />)
           }
         ]
       },
       {
         path: '*',
-        element: <NotFoundPage />
+        element: withSuspense(<NotFoundPage />)
       }
     ]
   }

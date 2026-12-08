@@ -2,7 +2,7 @@ import styles from './TeamUserCard.module.css'
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import clsx from "clsx";
-import { buildRoute } from "@/shared/config/routes";
+import { buildRoute } from "@/shared/config";
 import { useModalStore } from "@/shared/model";
 
 type TeamUserCardTextStyle = 'ALS' | 'bodyText' | 'OS-12-500' | 'bodySmall'

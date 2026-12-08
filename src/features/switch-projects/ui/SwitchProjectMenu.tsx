@@ -1,4 +1,4 @@
-import { RouterTabs, type TabItem } from '@/shared/ui';
+import { RouterTabs, type TabItem } from '@/shared/ui/router-tabs';
 
 const PROJECT_TABS: TabItem[] = [
     { label: 'Набор', to: '/catalog/recruiting' },

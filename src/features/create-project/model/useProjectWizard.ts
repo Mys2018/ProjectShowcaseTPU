@@ -1,182 +1,29 @@
 import { useForm } from '@tanstack/react-form';
-import { z } from 'zod';
-import type { CreateProjectDto } from '@/entities/project/model/types';
+import { calculateProjectDraftProgress, type CreateProjectDto, type ProjectDraftProgress } from '@/entities/project';
 import { useEffect, useState, useRef } from 'react';
-import { PROJECT_LIMITS } from '@/shared/constants/projectLimits';
 import { getCurrentCheckpoints } from '@/entities/checkpoint';
 import { useMe } from '@/entities/user';
 import { useTags } from '@/entities/tag';
-import { isSafeExternalUrl } from '@/shared';
-
-const { prd, lists, audience } = PROJECT_LIMITS;
-
-export const createProjectRoleSchema = z.object({
-  roleTypeId: z.string(),
-  placesCount: z.number().min(1, 'Минимум мест должен быть не менее 1'),
-  minPlacesCount: z.number().min(0, 'Минимум мест должен быть не менее 0'),
-  meta: z.object({
-    name: z.string(),
-    description: z.string(),
-  }),
-  skills: z.array(z.object({ id: z.string(), skillName: z.string() })),
-}).refine((data) => data.minPlacesCount <= data.placesCount, {
-  message: 'Минимум мест не может быть больше максимума мест',
-  path: ['minPlacesCount'],
-});
-
-export const baseProjectSchema = z.object({
-  ownerId: z.number().min(1, 'ID владельца обязателен'),
-  partnerId: z.string().min(1, 'Выберите партнера'),
-  checkpoints: z.string().min(1, 'Базовые ключевые точки обязательны'),
-  customCheckpoints: z.array(
-    z.object({
-      title: z.string().min(1, 'Укажите название'),
-      deadline: z.string().min(1, 'Укажите дату и время'),
-    })
-  ),
-  links: z.array(
-    z.object({
-      platformId: z.string(),
-      name: z.string(),
-      category: z.string(),
-      // `.url()` пропускает javascript:/data: — дополнительно требуем http(s)
-      link: z.string().min(1, 'Укажите ссылку').url('Укажите корректную ссылку')
-        .refine(isSafeExternalUrl, 'Ссылка должна начинаться с http:// или https://')
-    })
-  ).min(2, 'Выберите хотя бы по одной ссылке из обязательных блоков'),
-  meta: z.object({
-    title: z.string().min(PROJECT_LIMITS.meta.title.min, `Минимум ${PROJECT_LIMITS.meta.title.min} символов`).max(PROJECT_LIMITS.meta.title.max, `Максимум ${PROJECT_LIMITS.meta.title.max} символов`),
-    description: z.string().min(PROJECT_LIMITS.meta.description.min, `Минимум ${PROJECT_LIMITS.meta.description.min} символов`).max(PROJECT_LIMITS.meta.description.max, `Максимум ${PROJECT_LIMITS.meta.description.max} символов`),
-  }),
-  roles: z.array(createProjectRoleSchema).min(1, 'Минимум 1 компетенция'),
-  primaryTag: z.string().min(1, 'Выберите основной тег'),
-  tags: z.array(
-    z.string()).min(1, 'Выберите хотя бы один тег'),
-
-  extraFieldsForAll:
-    z.object({
-      partnerName: z.string(),
-      primaryTagName: z.string(),
-      tags: z.array(z.string()),
-    })
-});
-
-const audienceSegmentSchema = z.object({
-  title: z.string().min(audience.title.min, 'Укажите название').max(audience.title.max, `Максимум ${audience.title.max} символов в названии аудитории`),
-  description: z.string().min(audience.description.min, `Минимум ${audience.description.min} символов`).max(audience.description.max, `Максимум ${audience.description.max} символов`),
-  minAge: z.number().min(audience.age.min, `Минимальный возраст должен быть не менее ${audience.age.min} года`),
-  maxAge: z.number().max(audience.age.max, `Максимальный возраст должен быть не более ${audience.age.max} лет`),
-});
-
-const studyPrdSchema = z.object({
-  prerequisites: z.string().min(prd.prerequisites.min, `Минимум ${prd.prerequisites.min} символов`).max(prd.prerequisites.max, `Максимум ${prd.prerequisites.max} символов`),
-  projectGoal: z.string().min(prd.projectGoal.min, `Минимум ${prd.projectGoal.min} символов`).max(prd.projectGoal.max, `Максимум ${prd.projectGoal.max} символов`),
-  keyFunctionality: z
-    .array(z.string().min(lists.itemLength.min, `Минимум ${lists.itemLength.min} символов`).max(lists.itemLength.max, `Максимум ${lists.itemLength.max} символов`))
-    .min(lists.count.min, `Добавьте минимум ${lists.count.min} функции`)
-    .max(lists.count.max, `Максимум ${lists.count.max} функций`),
-});
-
-const casePrdSchema = z.object({
-  prerequisites: z.string().min(prd.prerequisites.min, `Минимум ${prd.prerequisites.min} символов`).max(prd.prerequisites.max, `Максимум ${prd.prerequisites.max} символов`),
-  audience: z.array(audienceSegmentSchema).min(audience.count.min, `Укажите хотя бы ${audience.count.min} сегмент аудитории`).max(audience.count.max, `Максимум ${audience.count.max} сегмента`),
-  projectGoal: z.string().min(prd.projectGoal.min, `Минимум ${prd.projectGoal.min} символов`).max(prd.projectGoal.max, `Максимум ${prd.projectGoal.max} символов`),
-  functional: z
-    .array(z.string().min(lists.itemLength.min, `Минимум ${lists.itemLength.min} символов`).max(lists.itemLength.max, `Максимум ${lists.itemLength.max} символов`))
-    .min(lists.count.min, `Функциональные требования обязательны (минимум ${lists.count.min})`)
-    .max(lists.count.max, `Максимум ${lists.count.max} требований`),
-  problemStatement: z.string().min(prd.problemStatement.min, `Минимум ${prd.problemStatement.min} символов`).max(prd.problemStatement.max, `Максимум ${prd.problemStatement.max} символов`),
-});
-
-const realPrdSchema = z.object({
-  prerequisites: z.string().min(prd.prerequisites.min, `Минимум ${prd.prerequisites.min} символов`).max(prd.prerequisites.max, `Максимум ${prd.prerequisites.max} символов`),
-  productVision: z.string().min(prd.productVision.min, `Минимум ${prd.productVision.min} символов`).max(prd.productVision.max, `Максимум ${prd.productVision.max} символов`),
-  audience: z.array(audienceSegmentSchema).min(audience.count.min, `Укажите хотя бы ${audience.count.min} сегмент аудитории`).max(audience.count.max, `Максимум ${audience.count.max} сегмента`),
-  projectGoal: z.string().min(prd.projectGoal.min, `Минимум ${prd.projectGoal.min} символов`).max(prd.projectGoal.max, `Максимум ${prd.projectGoal.max} символов`),
-  businessGoal: z.string().min(prd.businessGoal.min, `Минимум ${prd.businessGoal.min} символов`).max(prd.businessGoal.max, `Максимум ${prd.businessGoal.max} символов`),
-  functional: z
-    .array(z.string().min(lists.itemLength.min, `Минимум ${lists.itemLength.min} символов`).max(lists.itemLength.max, `Максимум ${lists.itemLength.max} символов`))
-    .min(lists.count.min, `Функциональные требования обязательны (минимум ${lists.count.min})`)
-    .max(lists.count.max, `Максимум ${lists.count.max} требований`),
-  nonFunctional: z
-    .array(z.string().min(lists.itemLength.min, `Минимум ${lists.itemLength.min} символов`).max(lists.itemLength.max, `Максимум ${lists.itemLength.max} символов`))
-    .min(lists.count.min, `Нефункциональные требования обязательны (минимум ${lists.count.min})`)
-    .max(lists.count.max, `Максимум ${lists.count.max} требований`),
-  keyFunctionality: z
-    .array(z.string().min(lists.itemLength.min, `Минимум ${lists.itemLength.min} символов`).max(lists.itemLength.max, `Максимум ${lists.itemLength.max} символов`))
-    .min(lists.count.min, `Добавьте минимум ${lists.count.min} функции`)
-    .max(lists.count.max, `Максимум ${lists.count.max} функций`),
-  problemStatement: z.string().min(prd.problemStatement.min, `Минимум ${prd.problemStatement.min} символов`).max(prd.problemStatement.max, `Максимум ${prd.problemStatement.max} символов`),
-  businessMetrics: z
-    .array(z.string().min(lists.itemLength.min, `Минимум ${lists.itemLength.min} символов`).max(lists.itemLength.max, `Максимум ${lists.itemLength.max} символов`))
-    .min(lists.count.min, `Минимум ${lists.count.min} бизнес-метрики`)
-    .max(lists.count.max, `Максимум ${lists.count.max} метрик`),
-  projectPlan: z
-    .array(z.string().min(PROJECT_LIMITS.projectPlan.itemLength.min, `Минимум ${PROJECT_LIMITS.projectPlan.itemLength.min} символов`).max(PROJECT_LIMITS.projectPlan.itemLength.max, `Максимум ${PROJECT_LIMITS.projectPlan.itemLength.max} символов`))
-    .min(PROJECT_LIMITS.projectPlan.count.min, `Добавьте минимум ${PROJECT_LIMITS.projectPlan.count.min} пункт плана`)
-    .max(PROJECT_LIMITS.projectPlan.count.max, `Максимум ${PROJECT_LIMITS.projectPlan.count.max} пунктов`),
-
-});
-
-export const createProjectSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('Study'), prdMeta: studyPrdSchema }).merge(baseProjectSchema),
-  z.object({ type: z.literal('Case'), prdMeta: casePrdSchema }).merge(baseProjectSchema),
-  z.object({ type: z.literal('Real'), prdMeta: realPrdSchema }).merge(baseProjectSchema),
-]);
-
-export type CreateProjectFormValues = z.infer<typeof createProjectSchema>;
+import { createProjectSchema, getProjectStepErrors, type CreateProjectFormValues, type StepErrors } from './projectValidation';
+import { toCreateProjectDto } from './toCreateProjectDto';
 
 export type CreateProjectForm = ReturnType<typeof useProjectWizard>['form'];
-
-const step1Schema = z.object({
-  meta: baseProjectSchema.shape.meta,
-  primaryTag: baseProjectSchema.shape.primaryTag,
-  tags: baseProjectSchema.shape.tags,
-  partnerId: baseProjectSchema.shape.partnerId,
-});
-
-const step2Schema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('Study'), prdMeta: studyPrdSchema }),
-  z.object({ type: z.literal('Case'), prdMeta: casePrdSchema }),
-  z.object({ type: z.literal('Real'), prdMeta: realPrdSchema }),
-]);
-
-const step3Schema = z.object({
-  roles: baseProjectSchema.shape.roles,
-});
-
-const step4Schema = z.object({
-  checkpoints: baseProjectSchema.shape.checkpoints,
-  customCheckpoints: baseProjectSchema.shape.customCheckpoints,
-  links: baseProjectSchema.shape.links,
-});
-
-const STEP_SCHEMAS: Record<number, z.ZodTypeAny> = {
-  1: step1Schema,
-  2: step2Schema,
-  3: step3Schema,
-  4: step4Schema,
-};
-
-import { calculateProjectWizardProgress, type WizardProgress, type WizardStepProgress } from './wizardProgress'
-export { calculateProjectWizardProgress, type WizardProgress, type WizardStepProgress }
+export type { CreateProjectFormValues, StepErrors } from './projectValidation';
 
 const TOTAL_STEPS = 5;
-
-export type StepErrors = Record<string, string[]>;
 
 interface UseProjectWizardProps {
   onSubmit: (values: CreateProjectDto) => void | Promise<void>;
   defaultValues?: Partial<CreateProjectFormValues> & {
     currentStep?: number;
     highestStep?: number;
-    progress?: WizardProgress;
+    progress?: ProjectDraftProgress;
   };
   /** Значения черновика для явного восстановления. */
   restoreValues?: (Partial<CreateProjectFormValues> & {
     currentStep?: number;
     highestStep?: number;
-    progress?: WizardProgress;
+    progress?: ProjectDraftProgress;
   }) | null;
   isDraftLoading?: boolean;
 }
@@ -257,47 +104,7 @@ export const useProjectWizard = ({ onSubmit, defaultValues, restoreValues, isDra
       const knownTagIds = new Set(
         tagGroups.flatMap((group) => group.tags.map((tag) => tag.id))
       )
-      const primaryTagId =
-        value.primaryTag && knownTagIds.has(value.primaryTag) ? value.primaryTag : ''
-      const tagIds = Array.from(
-        new Set((value.tags || []).filter((id) => knownTagIds.has(id) && id !== primaryTagId))
-      )
-
-      if (!primaryTagId) {
-        throw new Error('Выберите актуальный основной тег — сохранённый больше не существует')
-      }
-
-      const payload: CreateProjectDto = {
-        type: value.type,
-        ownerId: me ? Number(me.id) : 0,
-        partnerId: value.partnerId,
-        checkpoints: value.checkpoints,
-        customCheckpoints: (value.customCheckpoints || []).map(c => ({
-          title: c.title,
-          deadline: c.deadline
-        })),
-        meta: value.meta,
-        primaryTagId,
-        tagIds,
-        prdMeta: value.prdMeta,
-        roles: value.roles.map(role => ({
-          roleTypeId: role.roleTypeId,
-          placesCount: role.placesCount,
-          minPlacesCount: role.minPlacesCount,
-          skillIds: role.skills.map(skill => skill.id)
-        })),
-        repository: value.links
-          .filter(l => l.category === 'Repository')
-          .map(l => ({ platformId: l.platformId, name: l.name, url: l.link })),
-        taskTracker: value.links
-          .filter(l => l.category === 'TaskTracker')
-          .map(l => ({ platformId: l.platformId, name: l.name, url: l.link })),
-        otherPlatforms: value.links
-          .filter(l => l.category === 'OtherPlatforms' || (l.category as string) === 'DesignEnvironment')
-          .map(l => ({ platformId: l.platformId, name: l.name, url: l.link }))
-      } as CreateProjectDto;
-
-      await onSubmit(payload);
+      await onSubmit(toCreateProjectDto(value, me ? Number(me.id) : 0, knownTagIds));
     },
   });
 
@@ -412,19 +219,7 @@ export const useProjectWizard = ({ onSubmit, defaultValues, restoreValues, isDra
       setStepErrors((prevErrors) => {
         if (Object.keys(prevErrors).length === 0) return prevErrors;
 
-        const schema = STEP_SCHEMAS[currentStep];
-        if (!schema) return prevErrors;
-
-        const result = schema.safeParse(form.state.values);
-        const newErrors: StepErrors = {};
-
-        if (!result.success) {
-          for (const issue of result.error.issues) {
-            const key = issue.path.join('.');
-            if (!newErrors[key]) newErrors[key] = [];
-            newErrors[key].push(issue.message);
-          }
-        }
+        const newErrors = getProjectStepErrors(currentStep, form.state.values);
 
         let hasChanges = false;
         const nextErrors = { ...prevErrors };
@@ -453,24 +248,9 @@ export const useProjectWizard = ({ onSubmit, defaultValues, restoreValues, isDra
   }, [form.store, currentStep]);
 
   const validateCurrentStep = (): boolean => {
-    const schema = STEP_SCHEMAS[currentStep];
-    if (!schema) return true;
-
-    const result = schema.safeParse(form.state.values);
-
-    if (result.success) {
-      setStepErrors({});
-      return true;
-    }
-
-    const errors: StepErrors = {};
-    for (const issue of result.error.issues) {
-      const key = issue.path.join('.');
-      if (!errors[key]) errors[key] = [];
-      errors[key].push(issue.message);
-    }
+    const errors = getProjectStepErrors(currentStep, form.state.values);
     setStepErrors(errors);
-    return false;
+    return Object.keys(errors).length === 0;
   };
 
   const nextStep = () => {
@@ -497,7 +277,7 @@ export const useProjectWizard = ({ onSubmit, defaultValues, restoreValues, isDra
   };
 
   const calculateProgress = (values?: Partial<CreateProjectFormValues>) =>
-    calculateProjectWizardProgress(values || form.state.values);
+    calculateProjectDraftProgress(values || form.state.values);
 
   const getProgress = () => calculateProgress();
 

@@ -7,8 +7,9 @@ import { useMyProjectHours } from '../model/useMyProjectHours'
 import { HScrollbar } from './HScrollbar'
 import { getScoreWord } from '@/entities/project'
 import { CompetencyIcon, type Competency } from '@/entities/competency'
-import { mapDateToLocalString, TextSkeleton } from '@/shared'
-import { Modal } from '@/shared/ui/modals/modal/Modal'
+import { mapDateToLocalString } from '@/shared/lib/date'
+import { TextSkeleton } from '@/shared/ui/skeleton'
+import { Modal } from '@/shared/ui/modals/modal'
 import ClockIcon from '@/shared/ui/icons/round-clock.svg?react'
 
 export interface MyHoursModalProps {

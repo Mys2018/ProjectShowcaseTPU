@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import styles from '../ProjectInfo.module.css'
 import s from './ProjectPrd.module.css'
 import type { ProjectCardData } from '../../../model/types'
-import { Section } from '@/shared'
+import { Section } from '@/shared/ui/section'
 
 interface ProjectPrdProps {
   prd: ProjectCardData['prdMeta']

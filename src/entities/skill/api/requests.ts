@@ -1,6 +1,7 @@
 import type { Skill, SkillDto } from "../model/types";
 import { mapSkillDto } from "../lib/mappers";
-import { api, ENDPOINTS } from "@/shared";
+import { api } from "@/shared/api";
+import { ENDPOINTS } from "@/shared/config";
 
 const SKILLS_PAGE_SIZE = 100;
 

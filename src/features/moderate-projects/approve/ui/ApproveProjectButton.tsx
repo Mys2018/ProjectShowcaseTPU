@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useSetProjectStatus } from '@/entities/project'
-import { FilledButton } from '@/shared'
+import { FilledButton } from '@/shared/ui/elements/buttons'
 
 interface ApproveProjectButtonProps {
   projectId: string

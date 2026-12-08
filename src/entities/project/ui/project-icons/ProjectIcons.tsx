@@ -2,7 +2,8 @@ import clsx from 'clsx'
 import type { ReactElement } from 'react'
 import styles from './ProjectIcons.module.css'
 import type { ProjectFormat, ProjectStatus } from '../../model/types'
-import { FolderIcon, StudyIcon, CodeIcon, assertNever, ClockIcon, CrossIcon, ApproveIcon } from '@/shared'
+import { FolderIcon, StudyIcon, CodeIcon, ClockIcon, CrossIcon, ApproveIcon } from '@/shared/ui/icons'
+import { assertNever } from '@/shared/lib'
 
 export function getProjectFormatIcon(format: ProjectFormat): ReactElement {
   switch (format) {

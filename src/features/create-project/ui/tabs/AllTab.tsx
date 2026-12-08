@@ -6,12 +6,12 @@ import {
   SmallBlock,
   SmallBlockBody, Tag,
   Separator, AllList
-} from "@/features/create-project/ui/components/all-info-fields/AllInfoFields.tsx";
+} from '../components/all-info-fields/AllInfoFields';
 import type { PrdMeta } from "@/entities/project";
 import { getProjectFormatTranslation } from "@/entities/project";
-import {EditProjectType} from "@/shared/ui/edit-project-type";
+import { EditProjectType } from '../edit-project-type/EditProjectType';
 import { useCurrentCheckpoints } from "@/entities/checkpoint";
-import { mapDateToBackendString, mapDateToLocalString, parseDeadline } from "@/shared";
+import { mapDateToBackendString, mapDateToLocalString, parseDeadline } from "@/shared/lib/date";
 
 const displayDeadline = (deadline: string) => {
   if (!deadline) return '';

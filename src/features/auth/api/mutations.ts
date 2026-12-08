@@ -6,7 +6,7 @@ import {
 
 import type { AxiosError } from "axios";
 import { pkceService } from "../lib/pkce";
-import { recordAuthSuccess, rejectAuthQueue, resetRefreshDeadCoolOff } from "@/shared";
+import { recordAuthSuccess, rejectAuthQueue, resetRefreshDeadCoolOff } from "@/shared/api";
 
 import {
   login,

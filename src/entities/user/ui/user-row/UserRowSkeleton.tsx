@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import styles from './UserRow.module.css'
-import { ImageSkeleton, TextSkeleton } from '@/shared'
+import { ImageSkeleton, TextSkeleton } from '@/shared/ui/skeleton'
 
 interface UserRowSkeletonProps {
   className?: string

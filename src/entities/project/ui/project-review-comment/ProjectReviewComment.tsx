@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import styles from './ProjectReviewComment.module.css'
-import { MessageIcon, Section } from '@/shared'
+import { MessageIcon } from '@/shared/ui/icons'
+import { Section } from '@/shared/ui/section'
 
 interface ProjectReviewCommentProps {
   comment: string

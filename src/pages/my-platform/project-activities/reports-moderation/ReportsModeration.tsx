@@ -7,9 +7,9 @@ export const ReportsModeration = () => {
     <>
       <aside className={styles.side}>
       </aside>
-      <main className={styles.content}>
+      <div className={styles.content}>
         <EmptyBlanking text={'Этот блок еще в разработке'}/>
-      </main>
+      </div>
     </>
   )
 }

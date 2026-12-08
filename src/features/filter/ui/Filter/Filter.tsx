@@ -4,7 +4,7 @@ import { CompetencyChip, useCompetencies } from '@/entities/competency'
 import { TagChip, useTags } from '@/entities/tag'
 import { getProjectFormatTranslation, PROJECT_FORMATS } from '@/entities/project'
 import FolderIcon from '@/shared/ui/icons/folder.svg?react'
-import {GreyFilledButton} from "@/shared";
+import { GreyFilledButton } from "@/shared/ui/elements/buttons";
 
 export default function Filter() {
   const {

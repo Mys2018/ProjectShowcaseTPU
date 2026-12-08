@@ -1,5 +1,5 @@
 import type { Checkpoint, CheckpointDto, CheckpointGroup, CheckpointGroupDto } from '../model/types'
-import { mapDateToBackendString, mapStringToDate } from '@/shared'
+import { mapDateToBackendString, mapStringToDate } from '@/shared/lib/date'
 
 export const mapCheckpointDto = (dto: CheckpointDto): Checkpoint => {
   const deadline = mapStringToDate(dto.deadline)

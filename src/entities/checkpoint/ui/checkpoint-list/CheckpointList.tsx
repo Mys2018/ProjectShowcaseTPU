@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import styles from './CheckpointList.module.css'
 import type { CheckpointGroup } from '../../model/types'
-import { mapDateToLocalString } from '@/shared'
+import { mapDateToLocalString } from '@/shared/lib/date'
 
 interface CheckpointListProps {
   checkpoints: CheckpointGroup

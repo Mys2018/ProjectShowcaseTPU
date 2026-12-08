@@ -2,7 +2,9 @@ import styles from "./Tabs.module.css";
 import { ProjectRoleCard } from '../components/project-role-card/ProjectRoleCard.tsx';
 import type { CreateProjectForm, StepErrors } from '../../model/useProjectWizard';
 import { useSkills } from '@/entities/skill';
-import { useModalStore, AddOutlineButton, EmptyStateBlock } from '@/shared';
+import { useModalStore } from '@/shared/model';
+import { AddOutlineButton } from '@/shared/ui/elements/buttons';
+import { EmptyStateBlock } from '@/shared/ui/empty-state-block';
 
 interface TabProps {
   form: CreateProjectForm;

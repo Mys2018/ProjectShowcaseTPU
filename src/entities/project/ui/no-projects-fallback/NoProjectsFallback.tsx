@@ -1,8 +1,7 @@
 import clsx from 'clsx'
 import { isValidElement, type ComponentType, type ReactNode, type SVGProps } from 'react'
 import styles from './NoProjectsFallback.module.css'
-import { FilledButton } from '@/shared'
-import { BluePlusVioletButton } from "@/shared/ui/elements/buttons/blue-plus-violet-button/BluePlusVioletButton.tsx";
+import { BluePlusVioletButton, FilledButton } from '@/shared/ui/elements/buttons'
 
 type buttonType = 'green' | 'blue'
 

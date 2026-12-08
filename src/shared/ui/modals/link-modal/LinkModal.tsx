@@ -1,6 +1,6 @@
 import styles from './LinkModal.module.css'
 import { useEffect, useState } from "react";
-import { Modal } from "@/shared/ui/modals/modal/Modal.tsx";
+import { Modal } from "@/shared/ui/modals/modal";
 import { DeleteButton, FilledButton, GreyButton } from "@/shared/ui/elements/buttons";
 
 type LinkModalProps = {

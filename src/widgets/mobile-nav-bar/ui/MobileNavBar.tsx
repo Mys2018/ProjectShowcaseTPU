@@ -5,7 +5,7 @@ import styles from './MobileNavBar.module.css'
 import PlatformIcon from '@/shared/ui/icons/nav-platform.svg?react'
 import ResearchIcon from '@/shared/ui/icons/nav-research.svg?react'
 import { useMobileChrome } from '@/shared/lib'
-import { ROUTES } from '@/shared'
+import { ROUTES } from '@/shared/config'
 
 export function MobileNavBar() {
   const navigate = useNavigate()

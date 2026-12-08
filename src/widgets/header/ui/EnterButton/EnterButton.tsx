@@ -19,12 +19,13 @@ export default function EnterButton() {
   return (
     <div className={styles.wrap}>
       <button
+        type="button"
         className={styles.body}
         onClick={() => {
           window.location.href = "/login";
         }}
       >
-        <label className={styles.text}>Войти</label>
+        <span className={styles.text}>Войти</span>
         {enterSVG}
       </button>
     </div>

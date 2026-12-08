@@ -1,12 +1,12 @@
 import styles from "./DesktopLayoutProjectPage.module.css";
-import { ProfileWidget } from "@/shared/ui/small-widgets/profile-widget/ProfileWidget.tsx";
-import { KeyPoints } from "@/shared/ui/small-widgets/key-points/KeyPoints.tsx";
-import { LinkContainer } from "@/shared/ui/small-widgets/link-block/LinkContainer.tsx";
+import { ProfileWidget } from './profile-widget/ProfileWidget';
+import { KeyPoints } from './key-points/KeyPoints';
+import { LinkContainer } from "@/shared/ui/small-widgets/link-block";
 import clsx from "clsx";
-import { ProjectInfo } from "@/shared/ui/project-info/ProjectInfo.tsx";
-import { ProjectPrd } from "@/shared/ui/project-prd/ProjectPrd.tsx";
-import { FreeCompetencies } from "@/widgets/free-competencies/FreeCompetencies.tsx";
-import { ProjectTeam } from "@/shared/ui/small-widgets/project-team/ProjectTeam.tsx";
+import { ProjectInfo } from './project-info/ProjectInfo';
+import { ProjectPrd } from './project-prd/ProjectPrd';
+import { FreeCompetencies } from '@/widgets/free-competencies';
+import { ProjectTeam } from './project-team/ProjectTeam';
 import ShareIcon from '@/shared/ui/icons/share.svg?react';
 import IdIcon from '@/shared/ui/icons/id.svg?react';
 import MoreIcon from '@/shared/ui/icons/more.svg?react'
@@ -15,13 +15,14 @@ import type { ProjectCardData } from "@/entities/project";
 import { useProjectTeam } from "@/entities/project";
 import { getPublicProjectStatus } from "@/entities/project";
 import { useUserById, UserRowSkeleton } from "@/entities/user";
-import { ProjectPublicStatusLabel } from "@/entities/project/ui/project-status-label/ProjectPublicStatusLabel.tsx";
-import { PopupMenu } from "@/shared/ui/popup-menu/PopupMenu.tsx";
+import { ProjectPublicStatusLabel } from "@/entities/project";
+import { PopupMenu } from "@/shared/ui/popup-menu";
 import { usePlatformFinder } from "@/entities/platforms";
 import { useMemo } from "react";
 import { BackLink } from "@/shared/ui/back-link";
-import { ROUTES } from "@/shared";
+import { ROUTES } from "@/shared/config";
 import { copyToClipboard } from "@/shared/lib";
+import { resolveExternalLinkLabel } from "../lib/resolveExternalLinkLabel";
 
 interface ProjectPageProps {
   project: ProjectCardData
@@ -35,11 +36,11 @@ export const DesktopLayoutProjectPage = ({ project }: ProjectPageProps) => {
   const [isLinkCopied, setIsLinkCopied] = useState(false)
 
   const leftWidgetsRef = useRef<HTMLDivElement>(null);
-  const projectsInfoRef = useRef<HTMLElement>(null);
+  const projectsInfoRef = useRef<HTMLDivElement>(null);
   const rightWidgetsRef = useRef<HTMLDivElement>(null);
 
-  const titleLabelRef = useRef<HTMLElement>(null)
-  const titleTextRef = useRef<HTMLSpanElement>(null)
+  const titleLabelRef = useRef<HTMLDivElement>(null)
+  const titleTextRef = useRef<HTMLHeadingElement>(null)
 
   const [isScrolling, setIsScrolling] = useState(true);
 
@@ -60,7 +61,7 @@ export const DesktopLayoutProjectPage = ({ project }: ProjectPageProps) => {
     const resizeObserver = new ResizeObserver(() => checkOverflow())
     resizeObserver.observe(label)
 
-    return resizeObserver.disconnect()
+    return () => resizeObserver.disconnect()
   }, [project]);
 
   const { platformsData, findPlatformName } = usePlatformFinder();
@@ -68,10 +69,10 @@ export const DesktopLayoutProjectPage = ({ project }: ProjectPageProps) => {
   const links = useMemo(() => {
     const result: { title: string; link: string; service: string }[] = [];
 
-    const getServiceName = (item: { platformId: string; name?: string }) => {
+    const getServiceName = (item: { platformId: string; name?: string; url: string }) => {
       const found = findPlatformName(item.platformId);
-      if (found && found !== 'Unknown') return found;
-      return item.name || 'Платформа';
+      const declared = found && found !== 'Unknown' ? found : item.name;
+      return resolveExternalLinkLabel(item.url, declared);
     };
 
     if (project.repository) {
@@ -129,7 +130,7 @@ export const DesktopLayoutProjectPage = ({ project }: ProjectPageProps) => {
   };
 
   return (
-    <main className={styles.main}>
+    <div className={styles.main}>
       <BackLink fallback={ROUTES.PROJECTS.RECRUITMENT} className={styles.headerLeft} />
 
       <aside className={styles.leftWidgets} ref={leftWidgetsRef} onScroll={handleScroll}>
@@ -157,30 +158,30 @@ export const DesktopLayoutProjectPage = ({ project }: ProjectPageProps) => {
 
       </aside>
 
-      <section className={clsx(styles.title)} ref={titleLabelRef}>
+      <div className={clsx(styles.title)} ref={titleLabelRef}>
         <div
           className={isScrolling ? styles.marqueeContent : styles.marqueeContentStatic}
         >
-          <span
+          <h1
             className={styles.titleText}
             ref={titleTextRef}
           >
             {project.meta.title}
-          </span>
+          </h1>
 
           {isScrolling && (
             <>
-              <span className={styles.dot}>  </span>
-              <span className={styles.titleText}>
+              <span className={styles.dot} aria-hidden="true">  </span>
+              <span className={styles.titleText} aria-hidden="true">
                 {project.meta.title}
               </span>
-              <span className={styles.dot}>  </span>
+              <span className={styles.dot} aria-hidden="true">  </span>
             </>
           )}
         </div>
-      </section>
+      </div>
 
-      <section className={styles.projectsInfo} ref={projectsInfoRef} onScroll={handleScroll}>
+      <div className={styles.projectsInfo} ref={projectsInfoRef} onScroll={handleScroll}>
 
         <ProjectInfo data={project} />
 
@@ -188,7 +189,7 @@ export const DesktopLayoutProjectPage = ({ project }: ProjectPageProps) => {
           <ProjectPrd PRD={project.prdMeta} />
         </div>
 
-      </section>
+      </div>
 
       <aside className={styles.idBlock}>
 
@@ -246,6 +247,6 @@ export const DesktopLayoutProjectPage = ({ project }: ProjectPageProps) => {
         />
 
       </aside>
-    </main>
+    </div>
   )
 }

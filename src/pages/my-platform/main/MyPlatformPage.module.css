@@ -3,6 +3,7 @@
 
   width: 100%;
   max-width: 1560px;
+  height: 100%;
 
   padding-top: 48px ;
 
@@ -64,6 +65,11 @@
 
   order: 5;
   align-self: flex-start;
+}
+
+.complaint {
+  flex-shrink: 0;
+  margin-block-start: auto;
 }
 
 .title {
@@ -172,7 +178,7 @@
   }
 }
 
-@media (min-width: 768px) {
+@media (width > 768px) {
 
   .userRow {
     grid-column: 1;
@@ -206,6 +212,8 @@
     grid-row: 2 / 4;
 
     position: sticky;
+    box-sizing: border-box;
+    min-block-size: var(--sidebar-min-height, 0px);
   }
 
   .hero {

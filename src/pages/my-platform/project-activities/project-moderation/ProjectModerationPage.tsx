@@ -11,7 +11,7 @@ import {
   useProjects,
   type ProjectCardData,
 } from '@/entities/project'
-import { ProjectSkeleton, TextSkeleton } from '@/shared'
+import { ProjectSkeleton, TextSkeleton } from '@/shared/ui/skeleton'
 
 export function ProjectModerationPage() {
   const { data, isLoading, isError } = useProjects({ sort: 'created_desc' })
@@ -67,7 +67,7 @@ export function ProjectModerationPage() {
               />
             ))}
       </aside>
-      <main className={styles.content}>
+      <div className={styles.content}>
         {isLoading ? (
           <div className={styles.skeleton} aria-busy="true">
             <TextSkeleton />
@@ -88,7 +88,7 @@ export function ProjectModerationPage() {
             description={hasPendingProjects ? 'Выберите проект, чтобы начать рассмотрение' : 'Все отправленные проекты уже проверены'}
           />
         )}
-      </main>
+      </div>
     </>
   )
 }

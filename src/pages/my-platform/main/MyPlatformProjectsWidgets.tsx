@@ -1,7 +1,7 @@
-import {CuratorWidget} from "@/widgets/my-platform-widgets/widgets/curator-widget";
-import {StudentWidget} from "@/widgets/my-platform-widgets/widgets/student-widget";
+import { CuratorWidget } from './curator-widget/CuratorWidget';
+import { StudentWidget } from './student-widget/StudentWidget';
 import {usePreferencesStore} from "@/entities/user";
-import {assertNever} from "@/shared";
+import { assertNever } from "@/shared/lib";
 
 export const MyPlatformProjectsWidgets = () => {
 

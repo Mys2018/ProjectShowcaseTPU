@@ -1,8 +1,8 @@
 import styles from './SkillTagList.module.css'
-import { ProjectTeamPopup } from '@/entities/project/ui/project-team-popup/ProjectTeamPopup.tsx'
+import { AnchoredPopup } from '@/shared/ui/anchored-popup'
 import type { Skill } from '../../model/types'
 import clsx from 'clsx'
-import {SkillBadge} from "@/entities/skill";
+import { SkillBadge } from '../skill-badge/SkillBadge'
 
 export interface SkillTagListProps {
   skills: Skill[]
@@ -28,7 +28,7 @@ export const SkillTagList = ({ skills, maxVisible = 3, className }: SkillTagList
       ))}
 
       {hidden.length > 0 && (
-        <ProjectTeamPopup
+        <AnchoredPopup
           title="Остальные навыки"
           triggerOn="hover"
           trigger={
@@ -45,7 +45,7 @@ export const SkillTagList = ({ skills, maxVisible = 3, className }: SkillTagList
               />
             ))}
           </div>
-        </ProjectTeamPopup>
+        </AnchoredPopup>
       )}
     </div>
   )

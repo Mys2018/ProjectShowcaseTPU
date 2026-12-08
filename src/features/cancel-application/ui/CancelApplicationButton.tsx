@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import { useState } from 'react'
 import styles from './CancelApplicationButton.module.css'
 import { useCancelApplication } from '../api/mutations'
-import { ConfirmModal } from '@/shared'
+import { ConfirmModal } from '@/shared/ui/modals/confirm-modal'
 
 interface CancelApplicationButtonProps {
   applicationId: string

@@ -10,7 +10,8 @@ import {
   usePreferencesStore,
   type OAuthExchangeParams,
 } from "@/entities/user";
-import { ROUTES, queryClient, recordAuthSuccess, resetRefreshDeadCoolOff } from "@/shared";
+import { ROUTES } from "@/shared/config";
+import { queryClient, recordAuthSuccess, resetRefreshDeadCoolOff } from "@/shared/api";
 
 export const useAuthBootstrap = () => {
   const navigate = useNavigate();

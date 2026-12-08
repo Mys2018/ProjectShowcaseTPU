@@ -1,4 +1,4 @@
-import {useMe} from "@/entities/user";
+import { useMe } from '../api/queries';
 
 export const useIsProfileFilled = () => {
   const { data } = useMe()

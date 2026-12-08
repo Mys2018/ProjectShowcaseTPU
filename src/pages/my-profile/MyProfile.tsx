@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useBlocker } from 'react-router-dom';
 import styles from './MyProfile.module.css';
 import { ProfileHeader } from '@/widgets/profile-header';
@@ -9,29 +9,41 @@ import { Portfolio } from "@/features/portfolio";
 import { useSkillsStore } from '@/features/my-competencies';
 import { useMe } from '@/entities/user';
 import EyeIcon from '@/shared/ui/icons/eye.svg?react';
-import { useProfileEditStore, useModalStore } from '@/shared/model';
+import { useModalStore } from '@/shared/model';
 import { BackLink } from '@/shared/ui/back-link';
-import { ROUTES } from '@/shared';
+import { ROUTES } from '@/shared/config';
 
 import { MyProfileSkeleton } from './ui/MyProfileSkeleton';
+
+type EditBlock = 'aboutMe' | 'interests' | 'competencies';
+type EditorState = { hasUnsavedChanges: boolean };
 
 export const MyProfile = () => {
   const navigate = useNavigate();
   const { data: user, isLoading, isError } = useMe();
-  const { activeEditBlock, hasUnsavedChanges, setActiveEditBlock, setHasUnsavedChanges } = useProfileEditStore();
+  const [editing, setEditing] = useState<(EditorState & { block: EditBlock }) | null>(null);
+  const activeEditBlock = editing?.block;
   const { openModal, closeModal } = useModalStore();
+
+  const updateEditor = useCallback((block: EditBlock, state: EditorState | null) => {
+    setEditing(current => {
+      if (!state) return current?.block === block ? null : current;
+      return { block, ...state };
+    });
+  }, []);
+  const updateBio = useCallback((state: EditorState | null) => updateEditor('aboutMe', state), [updateEditor]);
+  const updateInterests = useCallback((state: EditorState | null) => updateEditor('interests', state), [updateEditor]);
+  const updateCompetencies = useCallback((state: EditorState | null) => updateEditor('competencies', state), [updateEditor]);
 
   useEffect(() => {
     return () => {
-      setActiveEditBlock(null);
-      setHasUnsavedChanges(false);
       useSkillsStore.getState().cancelEditing();
     };
-  }, [setActiveEditBlock, setHasUnsavedChanges]);
+  }, []);
 
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      hasUnsavedChanges && currentLocation.pathname !== nextLocation.pathname
+      Boolean(editing?.hasUnsavedChanges) && currentLocation.pathname !== nextLocation.pathname
   );
 
   useEffect(() => {
@@ -45,8 +57,7 @@ export const MyProfile = () => {
           closeModal();
           useSkillsStore.getState().cancelEditing();
           blocker.proceed?.();
-          setActiveEditBlock(null);
-          setHasUnsavedChanges(false);
+          setEditing(null);
         },
         onConfirm: () => {
           closeModal();
@@ -54,7 +65,7 @@ export const MyProfile = () => {
         }
       });
     }
-  }, [blocker, openModal, closeModal, setActiveEditBlock, setHasUnsavedChanges]);
+  }, [blocker, openModal, closeModal]);
 
   if (isLoading || (!user && !isError)) {
     return <MyProfileSkeleton />;
@@ -100,6 +111,7 @@ export const MyProfile = () => {
               MIN_LENGTH={100}
               bio={user.meta.bio}
               className={styles.wid}
+              onEditStateChange={updateBio}
             />
           </div>
           <div style={{ opacity: (activeEditBlock && activeEditBlock !== 'interests') ? 0.5 : 1, pointerEvents: (activeEditBlock && activeEditBlock !== 'interests') ? 'none' : 'auto', transition: 'opacity 0.2s', flex: 1 }}>
@@ -108,10 +120,11 @@ export const MyProfile = () => {
               MIN_LENGTH={100}
               interests={user.meta.interests}
               className={styles.wid}
+              onEditStateChange={updateInterests}
             />
           </div>
           <div style={{ opacity: (activeEditBlock && activeEditBlock !== 'competencies') ? 0.5 : 1, pointerEvents: (activeEditBlock && activeEditBlock !== 'competencies') ? 'none' : 'auto', transition: 'opacity 0.2s', flex: 1 }}>
-            <MyCompetenciesList savedSkills={user.meta.skills} />
+            <MyCompetenciesList savedSkills={user.meta.skills} onEditStateChange={updateCompetencies} />
           </div>
           <div style={{ opacity: activeEditBlock ? 0.5 : 1, pointerEvents: activeEditBlock ? 'none' : 'auto', transition: 'opacity 0.2s', flex: 1 }}>
             <Portfolio firstValue={user.meta.portfolioLink} />

@@ -1,9 +1,6 @@
 import { useEffect } from "react";
 import { useAuthStore } from "@/entities/user";
-import {
-  getLastRefreshSuccessAt,
-  refreshSession,
-} from "@/shared";
+import { getLastRefreshSuccessAt, refreshSession } from "@/shared/api";
 
 const DEFAULT_REFRESH_INTERVAL_MS = 40 * 60 * 1000;
 

@@ -6,7 +6,7 @@ import HeartOutlineIcon from '../icons/heart-outlined.svg?react'
 import HeartSolidIcon from '../icons/heart.svg?react'
 import ChevronLeftIcon from '../icons/chevron-left.svg?react'
 import { ROUTES } from '../../config'
-import { useBack } from '../../model/usePageHistory'
+import { useBack } from '../../model'
 
 interface PanelProps {
   children: ReactNode

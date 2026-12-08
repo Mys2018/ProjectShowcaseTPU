@@ -1,25 +1,26 @@
 import styles from './MyInterests.module.css';
 import { type ChangeEvent, useState, useEffect } from "react";
-import { useUpdateProfileMeta } from '@/entities/user/api/queries';
+import { useUpdateProfileMeta } from '@/entities/user';
 import Pencil from '@/shared/ui/icons/pencil.svg?react'
-import { FooterBlockFields, TextArea } from "@/shared";
-import { useModalStore, useProfileEditStore } from '@/shared/model';
+import { FooterBlockFields } from "@/shared/ui/footer-block-fields";
+import { TextArea } from "@/shared/ui/textarea";
+import { useModalStore } from '@/shared/model';
 
 type MyInterestsProps = {
   MAX_LENGTH: number;
   MIN_LENGTH: number;
   interests: string,
+  onEditStateChange?: (state: { hasUnsavedChanges: boolean } | null) => void;
   className: string
 };
 
-export function MyInterests({MAX_LENGTH, MIN_LENGTH, interests, className }: MyInterestsProps) {
+export function MyInterests({MAX_LENGTH, MIN_LENGTH, interests, className, onEditStateChange }: MyInterestsProps) {
 
   const [value, setValue] = useState<string>(interests || '')
   const [prevValue, setPrevValue] = useState<string>(interests || '')
   const [isEditing, setIsEditing] = useState<boolean>(false)
   const [showError, setShowError] = useState<boolean>(false)
 
-  const { setActiveEditBlock, setHasUnsavedChanges } = useProfileEditStore()
   const { openModal, closeModal } = useModalStore()
 
   const { mutate: updateProfileMeta, isPending } = useUpdateProfileMeta()
@@ -38,9 +39,9 @@ export function MyInterests({MAX_LENGTH, MIN_LENGTH, interests, className }: MyI
 
   useEffect(() => {
     if (isEditing) {
-      setHasUnsavedChanges(hasUpdate);
+      onEditStateChange?.({ hasUnsavedChanges: hasUpdate });
     }
-  }, [isEditing, hasUpdate, setHasUnsavedChanges]);
+  }, [isEditing, hasUpdate, onEditStateChange]);
 
   const handleChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
     setValue(e.target.value)
@@ -56,8 +57,7 @@ export function MyInterests({MAX_LENGTH, MIN_LENGTH, interests, className }: MyI
         onDecline: () => {
           closeModal();
           setIsEditing(false);
-          setActiveEditBlock(null);
-          setHasUnsavedChanges(false);
+          onEditStateChange?.(null);
           setValue(prevValue);
           setShowError(false);
         },
@@ -68,8 +68,7 @@ export function MyInterests({MAX_LENGTH, MIN_LENGTH, interests, className }: MyI
       });
     } else {
       setIsEditing(false);
-      setActiveEditBlock(null);
-      setHasUnsavedChanges(false);
+      onEditStateChange?.(null);
       setValue(prevValue);
       setShowError(false);
     }
@@ -87,8 +86,7 @@ export function MyInterests({MAX_LENGTH, MIN_LENGTH, interests, className }: MyI
       {
         onSuccess: () => {
           setIsEditing(false);
-          setActiveEditBlock(null);
-          setHasUnsavedChanges(false);
+          onEditStateChange?.(null);
           setPrevValue(value);
           setShowError(false);
         }
@@ -107,7 +105,7 @@ export function MyInterests({MAX_LENGTH, MIN_LENGTH, interests, className }: MyI
             className={styles.editButton}
             onClick={() => {
               setIsEditing(true)
-              setActiveEditBlock('interests')
+              onEditStateChange?.({ hasUnsavedChanges: hasUpdate })
               setPrevValue(value)
               setShowError(false)
             }}

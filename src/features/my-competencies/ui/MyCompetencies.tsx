@@ -1,7 +1,6 @@
 import styles from './MyCompetencies.module.css';
-import { MyCompetenciesModal } from "./MyCompetenciesModal";
 import type { Competence } from "../model/types";
-import type { Skill } from '@/entities/skill';
+import { SkillPicker, type Skill } from '@/entities/skill';
 import Plus from '@/shared/ui/icons/plus.svg?react'
 import Trash from '@/shared/ui/icons/trash.svg?react'
 import Cross from '@/shared/ui/icons/cross.svg?react'
@@ -88,10 +87,10 @@ export function MyCompetencies({
       {popoverOpenFor === data.roleTypeId && (
         <>
           <div className={styles.backdrop} onClick={() => setPopoverOpenFor(null)} />
-          <MyCompetenciesModal
-            currentFullSkills={currentFullSkills}
-            addSkill={addSkill}
-            setPopoverOpenFor={setPopoverOpenFor}
+          <SkillPicker
+            skills={currentFullSkills}
+            onSelect={addSkill}
+            onClose={() => setPopoverOpenFor(null)}
           />
         </>
       )}

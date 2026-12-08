@@ -20,15 +20,11 @@ import {
   useParticipatingProjects,
   useProjectTimesheetSummary
 } from '@/entities/project'
-import {
-  FloatingTabs,
-  StagesWidget,
-  YourPointsWidget,
-  // YourTasksWidget,
-  type ClosingDiscipline,
-  type FloatingTabItem
-} from '@/shared'
-import { ComplaintBlock } from '@/shared/ui/complaint-block'
+import { FloatingTabs, type FloatingTabItem } from '@/shared/ui/floating-tabs'
+import { ComplaintBlock } from '@/features/file-complaint'
+import { StagesWidget } from '@/widgets/stages-widget'
+import { YourPointsWidget } from './your-points/YourPointsWidget'
+import type { ClosingDiscipline } from './your-points/model/types'
 
 export function MyPlatformPage() {
   const { data: me } = useMe()
@@ -89,15 +85,17 @@ export function MyPlatformPage() {
     let heroBottomInContent = 0
 
     const measure = () => {
-      if (!scroller || !side) return
-      side.style.top = '0px'
+      if (!scroller || !side || !hero) return
 
       const scrollerRect = scroller.getBoundingClientRect()
-      const sideRect = side.getBoundingClientRect()
+      const heroRect = hero.getBoundingClientRect()
+      const scrollerStyle = window.getComputedStyle(scroller)
+      sideBaseTop = heroRect.top - scrollerRect.top + scroller.scrollTop
+      viewportPaddingTop = parseFloat(scrollerStyle.paddingTop)
 
-      sideBaseTop = sideRect.top - scrollerRect.top
+      const availableHeight = scroller.clientHeight - sideBaseTop - parseFloat(scrollerStyle.paddingBottom)
+      side.style.setProperty('--sidebar-min-height', `${Math.max(0, availableHeight)}px`)
       sideHeight = side.offsetHeight
-      viewportPaddingTop = Number(window.getComputedStyle(scroller).paddingTop.slice(0, -2))
 
       if (row) {
         const rowRect = row.getBoundingClientRect()
@@ -105,10 +103,7 @@ export function MyPlatformPage() {
         rowBottom = rowRect.bottom
       }
 
-      if (hero) {
-        const heroRect = hero.getBoundingClientRect()
-        heroBottomInContent = heroRect.bottom + scroller.scrollTop
-      }
+      heroBottomInContent = heroRect.bottom + scroller.scrollTop
     }
 
     const updateSide = () => {
@@ -122,8 +117,7 @@ export function MyPlatformPage() {
       const viewportHeight = scroller.clientHeight
       const stopAt = sideBaseTop + sideHeight - viewportHeight
 
-      console.log(sideBaseTop, sideHeight, viewportHeight)
-      if (stopAt <= 0) {
+      if (stopAt <= 1) {
         side.style.top = `${rowBottom - rowTop + 8}px`
         return
       }
@@ -166,12 +160,20 @@ export function MyPlatformPage() {
       }
     }
 
+    let resizeFrame: number | undefined
     const onResize = () => {
-      requestAnimationFrame(() => {
+      if (resizeFrame !== undefined) return
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = undefined
         measure()
         updateAll()
       })
     }
+
+    const observer = new ResizeObserver(onResize)
+    if (scroller) observer.observe(scroller)
+    if (side) observer.observe(side)
+    if (hero) observer.observe(hero)
 
     onResize()
 
@@ -179,6 +181,8 @@ export function MyPlatformPage() {
     scroller?.addEventListener('scroll', onScroll, { passive: true })
 
     return () => {
+      observer.disconnect()
+      if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame)
       window.removeEventListener('resize', onResize)
       scroller?.removeEventListener('scroll', onScroll)
     }
@@ -215,7 +219,9 @@ export function MyPlatformPage() {
             disciplines={disciplines}
             isDisciplinesLoading={isDisciplinesLoading}
           />
-          <ComplaintBlock onClick={() => {}} />
+          <div className={styles.complaint}>
+            <ComplaintBlock />
+          </div>
         </div>
 
         <div className={styles.userRow} ref={userRowRef}>

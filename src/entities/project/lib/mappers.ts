@@ -1,12 +1,12 @@
 import type { ProjectDto, ProjectCardData } from '../model/types'
-import { mapStringToDate } from '@/shared'
+import { mapStringToDate } from '@/shared/lib/date'
 
 export const mapProjectDtoToEntity = (dto: ProjectDto): ProjectCardData => {
   return {
     id: dto.id,
     type: dto.type || 'Case',
 
-    tags: dto.tags.map(t => ({ id: t.tagId, name: t.tagName, groupId: t.groupId })) ?? [],
+    tags: dto.tags?.map(t => ({ id: t.tagId, name: t.tagName, groupId: t.groupId })) ?? [],
     primaryTag: { id: dto.primaryTag.tagId, name: dto.primaryTag.tagName, groupId: dto.primaryTag.groupId },
 
     ownerId: dto.ownerId,

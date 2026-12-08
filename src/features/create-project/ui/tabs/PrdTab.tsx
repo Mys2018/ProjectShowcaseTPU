@@ -2,9 +2,9 @@ import type { CreateProjectForm, StepErrors } from '../../model/useProjectWizard
 import { TargetAudienceList } from '../components/target-audience/TargetAudienceList.tsx';
 import { RequirementList } from '../components/requirement-list/RequirementList.tsx';
 import styles from './Tabs.module.css'
-import { BigTextFieldForm } from '@/shared/ui/fields/text-field/TextField.tsx';
-import { PROJECT_LIMITS } from '@/shared/constants/projectLimits';
-import { InfoTooltip } from "@/shared";
+import { BigTextFieldForm } from '@/shared/ui/fields/text-field';
+import { PROJECT_LIMITS } from '../../config/projectLimits';
+import { InfoTooltip } from "@/shared/ui/info-tooltip";
 import {TooltipsText} from "@/shared/constants";
 
 interface PrdFieldProps {

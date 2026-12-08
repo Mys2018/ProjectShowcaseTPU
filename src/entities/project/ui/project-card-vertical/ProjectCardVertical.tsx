@@ -3,7 +3,7 @@ import type { MouseEventHandler, ReactElement } from 'react'
 import styles from './ProjectCardVertical.module.css'
 import type { ProjectCardData } from '../../model/types'
 import { ProjectCardHeader } from '../project-card-header/ProjectCardHeader'
-import {typeProjectsLabel} from "@/shared/constants/type-project-label/typeProjectsLabel.tsx";
+import { typeProjectsLabel } from '../project-format-badge/typeProjectsLabel';
 
 interface ProjectCardVerticalProps {
   project: ProjectCardData

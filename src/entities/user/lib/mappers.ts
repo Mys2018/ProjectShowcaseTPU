@@ -1,6 +1,6 @@
 import { type User, type UserBase, type UserBaseDto, type UserDto, type UserRole } from '../model/types'
 import { ROLE_WEIGHTS } from '../config/constants'
-import { userIconUrl } from '@/shared'
+import { userIconUrl } from '@/shared/ui/icons'
 
 const mapRoles = (roles: UserDto['roles'] | undefined): UserRole[] => {
   if (!roles || typeof roles !== 'object') return []
@@ -112,7 +112,7 @@ export const mapUserBaseDto = (dto: UserBaseDto | UserDto): UserBase => {
       } as UserRole
     }),
     competencies,
-    grade: grade ? Number(grade) : undefined,
+    grade: parseGrade(grade),
     group,
     meta: {
       name,

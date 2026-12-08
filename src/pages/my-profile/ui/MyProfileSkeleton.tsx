@@ -1,7 +1,8 @@
 import styles from '../MyProfile.module.css'
 import { ProfileHeaderSkeleton } from '@/widgets/profile-header'
 import { BackLink } from '@/shared/ui/back-link'
-import { ImageSkeleton, ROUTES, TextSkeleton } from '@/shared'
+import { ImageSkeleton, TextSkeleton } from '@/shared/ui/skeleton'
+import { ROUTES } from '@/shared/config'
 
 export function MyProfileSkeleton() {
   return (

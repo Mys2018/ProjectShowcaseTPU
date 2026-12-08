@@ -17,10 +17,10 @@ import { PartnerRow } from "@/entities/partner";
 import { TagBadgeList } from "@/entities/tag";
 import { PlatformBadgeSmall } from "@/entities/platforms";
 import { ApplicationBlock, useApplications } from "@/entities/application";
-import { GradingStatus } from "@/entities/project/ui";
+import { GradingStatus } from "@/entities/project";
 import { ArchiveButton, FilledButton } from "@/shared/ui/elements/buttons";
 import { useModalStore } from "@/shared/model";
-import { ROUTES } from "@/shared";
+import { ROUTES } from "@/shared/config";
 import {CompetencyBadgeList} from "@/entities/competency";
 
 interface CuratorProjectCardProps {

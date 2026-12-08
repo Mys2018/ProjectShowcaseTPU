@@ -16,6 +16,8 @@ export function LikeProjectButton({ projectId, liked, className, onClick }: Like
   return (
     <button
       type='button'
+      aria-label={liked ? 'Убрать из избранного' : 'Добавить в избранное'}
+      aria-pressed={liked}
       className={clsx(styles.button, liked && styles.active, className)}
       disabled={isPending}
       onClick={e => {

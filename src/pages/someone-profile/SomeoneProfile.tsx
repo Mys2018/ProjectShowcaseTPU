@@ -4,14 +4,16 @@ import { useMediaQuery } from 'usehooks-ts'
 import styles from './SomeoneProfile.module.css'
 import { StudentParticipatingProjectCard } from "@/widgets/student-project-card";
 import { MyCompetenciesList } from "@/features/my-competencies";
-import { Portfolio } from "@/features/portfolio/Portfolio.tsx";
+import { Portfolio } from '@/features/portfolio';
 import { useMe, useUserById } from "@/entities/user";
 import { useParticipatingProjects, useProjects, type ProjectCardData } from "@/entities/project";
-import { CONTACTS_ANCHOR_ID, SomeoneProfileHeader, SomeoneProfileHeaderSkeleton } from "@/shared/ui/someone-profile-header";
+import { CONTACTS_ANCHOR_ID, SomeoneProfileHeader } from './ui/SomeoneProfileHeader';
+import { SomeoneProfileHeaderSkeleton } from './ui/SomeoneProfileHeaderSkeleton';
 import { FloatingPanel } from "@/shared/ui/floating-panel";
 import { BackLink } from "@/shared/ui/back-link";
 import { MOBILE_BREAKPOINT, useMobileChrome } from "@/shared/lib";
-import { ImageSkeleton, ProjectSkeleton, ROUTES, TextSkeleton } from "@/shared";
+import { ImageSkeleton, ProjectSkeleton, TextSkeleton } from "@/shared/ui/skeleton";
+import { ROUTES } from "@/shared/config";
 
 export function SomeoneProfile() {
   const params = useParams<{ id: string }>()

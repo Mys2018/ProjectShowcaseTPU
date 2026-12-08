@@ -1,10 +1,10 @@
 import clsx from 'clsx'
 import { useEffect, useRef } from 'react'
 import styles from './CompetencyBadgeList.module.css'
-import { CompetencyBadge } from '..'
+import { CompetencyBadge } from '../competency-badge/CompetencyBadge'
 import type { Competency } from '../../model/types'
 import { getCompetencyPlural } from '../../lib/plurals'
-import { updateScrollFade } from '@/shared'
+import { updateScrollFade } from '@/shared/lib'
 
 interface CompetencyBadgeListProps {
   competencies: Competency[]

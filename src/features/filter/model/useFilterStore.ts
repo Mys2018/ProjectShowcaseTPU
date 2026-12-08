@@ -46,7 +46,7 @@ export const useFilterStore = create<FilterState>(set => ({
       } else {
         newProjectTypes.add(value)
       }
-      return { projectTypes: newProjectTypes }
+      return { projectTypes: newProjectTypes, page: 1 }
     }),
   toggleTag: value =>
     set(state => {
@@ -56,7 +56,7 @@ export const useFilterStore = create<FilterState>(set => ({
       } else {
         newTags.add(value)
       }
-      return { tags: newTags }
+      return { tags: newTags, page: 1 }
     }),
   toggleCompetency: value =>
     set(state => {
@@ -66,14 +66,17 @@ export const useFilterStore = create<FilterState>(set => ({
       } else {
         newCompetencies.add(value)
       }
-      return { competencies: newCompetencies }
+      return { competencies: newCompetencies, page: 1 }
     }),
-  toggleIsRelevanceSort: value => set(state => ({ isRelevanceSort: value ?? !state.isRelevanceSort })),
+  toggleIsRelevanceSort: value => set(state => {
+    const isRelevanceSort = value ?? !state.isRelevanceSort
+    return isRelevanceSort === state.isRelevanceSort ? state : { isRelevanceSort, page: 1 }
+  }),
 
-  setSort: value => set({ sort: value }),
+  setSort: value => set(state => value === state.sort ? state : { sort: value, page: 1 }),
 
-  setQuery: value => set({ query: value }),
-  setLimit: value => set({ limit: value }),
+  setQuery: value => set(state => value === state.query ? state : { query: value, page: 1 }),
+  setLimit: value => set(state => value === state.limit ? state : { limit: value, page: 1 }),
   setPage: value => set({ page: value }),
 
   reset: () =>

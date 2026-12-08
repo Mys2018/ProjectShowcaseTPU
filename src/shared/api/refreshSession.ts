@@ -1,5 +1,5 @@
 import axios from "axios";
-import { ENDPOINTS } from "../config/endpoints";
+import { ENDPOINTS } from "../config";
 
 const REFRESH_TIMEOUT_MS = 15_000;
 

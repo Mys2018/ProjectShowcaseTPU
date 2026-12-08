@@ -1,6 +1,6 @@
 import type { InternalAxiosRequestConfig } from "axios";
 import axios, { AxiosError } from "axios";
-import { ENDPOINTS } from "../config/endpoints";
+import { ENDPOINTS } from "../config";
 import { isTerminalRefreshFailure, refreshSession } from "./refreshSession";
 
 export const axiosInstance = axios.create({

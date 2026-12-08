@@ -1,5 +1,6 @@
 import type { Competency } from '../model/types'
-import { api, ENDPOINTS } from '@/shared'
+import { api } from '@/shared/api'
+import { ENDPOINTS } from '@/shared/config'
 
 export const getCompetencies = async (): Promise<Competency[]> => {
   try {

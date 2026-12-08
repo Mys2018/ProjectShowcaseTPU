@@ -1,4 +1,4 @@
-import { Modal } from '@/shared/ui/modals/modal/Modal.tsx';
+import { Modal } from '@/shared/ui/modals/modal';
 import BigQuestionIcon from '@/shared/ui/icons/big-question.svg?react';
 import styles from './ConfirmModal.module.css';
 import {FilledButton, GreyButton} from "@/shared/ui/elements/buttons";

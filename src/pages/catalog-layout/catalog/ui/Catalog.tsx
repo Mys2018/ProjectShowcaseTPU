@@ -2,14 +2,13 @@ import { useRef, useState } from 'react';
 import { useMediaQuery } from "usehooks-ts";
 import { useLocation } from "react-router-dom";
 import styles from './Catalog.module.css'
-import { ProjectsHeader } from "@/widgets/ProjectsHeader";
+import { ProjectsHeader } from '@/widgets/projects-header';
 import { MobileSearchBar } from "@/widgets/mobile-search-bar";
 import { ProjectsGrid } from '@/widgets/projects-grid';
-import { Filter } from "@/features/filter";
-import { Drawer } from "@/features/drawer/Drawer";
-import { SearchField } from "@/shared/ui";
+import { Filter, SearchField } from '@/features/filter';
+import { Drawer } from '@/shared/ui/drawer';
 import { MOBILE_BREAKPOINT } from "@/shared/lib";
-import { ROUTES } from '@/shared';
+import { ROUTES } from '@/shared/config';
 
 export const Catalog = () => {
   const location = useLocation();
@@ -60,7 +59,7 @@ export const Catalog = () => {
   }
 
   return (
-    <main className={styles.mainContent}>
+    <div className={styles.mainContent}>
       {isMobile ? (
         <>
           <MobileSearchBar onOpenFilters={() => setIsFilterDrawerOpen(true)} />
@@ -91,6 +90,6 @@ export const Catalog = () => {
       <section className={styles.projectsPart} ref={projectsRef} onScroll={handleScroll}>
         {renderProjectGrid()}
       </section>
-    </main>
+    </div>
   );
 };

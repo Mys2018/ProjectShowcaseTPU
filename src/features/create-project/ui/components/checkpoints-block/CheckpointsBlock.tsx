@@ -1,9 +1,9 @@
 import clsx from "clsx";
 import styles from './CheckpointsBlock.module.css'
-import {PlusButton} from "@/shared/ui/elements/buttons/plus-button/PlusButton.tsx";
+import {PlusButton} from "@/shared/ui/elements/buttons";
 import EditIcon from '@/shared/ui/icons/pencil.svg?react';
 import TrashIcon from '@/shared/ui/icons/trash.svg?react';
-import { mapDateToLocalString, parseDeadline } from "@/shared";
+import { mapDateToLocalString, parseDeadline } from "@/shared/lib/date";
 
 const displayDeadline = (deadline: string) => {
   if (!deadline) return '';

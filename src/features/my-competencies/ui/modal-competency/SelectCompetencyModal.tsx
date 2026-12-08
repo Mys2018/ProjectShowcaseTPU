@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import styles from './SelectCompetencyModal.module.css';
-import { useSkillsStore } from '@/features/my-competencies';
+import { useSkillsStore } from '../../model/store/useSkillsStore';
 import { useCompetencies } from '@/entities/competency';
-import { Checkbox, ModalFooter, Modal, Skeleton, TextSkeleton } from '@/shared';
+import { Checkbox } from '@/shared/ui/fields/checkbox';
+import { ModalFooter } from '@/shared/ui/modals/modal-footer';
+import { Modal } from '@/shared/ui/modals/modal';
+import { Skeleton, TextSkeleton } from '@/shared/ui/skeleton';
 
 interface SelectCompetencyModalProps {
   isOpen: boolean;

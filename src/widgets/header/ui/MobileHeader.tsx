@@ -10,7 +10,7 @@ import LogoTPU from '@/shared/assets/svg/logoTPUMobile.svg'
 import HeartIcon from '@/shared/ui/icons/heart.svg?react'
 import BellIcon from '@/shared/ui/icons/bell.svg?react'
 import { useMobileChrome } from '@/shared/lib'
-import { ROUTES } from '@/shared'
+import { ROUTES } from '@/shared/config'
 
 import { useMemo } from 'react'
 import { useApplications } from '@/entities/application'

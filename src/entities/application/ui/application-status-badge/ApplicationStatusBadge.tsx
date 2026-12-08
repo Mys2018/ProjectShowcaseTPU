@@ -1,7 +1,7 @@
 import styles from './ApplicationStatusBadge.module.css'
 import type { ApplicationStatus } from '../../model/types'
 import clsx from 'clsx'
-import {assertNever} from "@/shared";
+import { assertNever } from "@/shared/lib";
 
 interface ApplicationStatusBadgeProps {
   status: ApplicationStatus

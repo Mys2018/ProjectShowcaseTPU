@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuthStore, useMe, type UserRole } from "@/entities/user";
-import { ROUTES } from "@/shared";
+import { ROUTES } from "@/shared/config";
 
 interface RoleRouteProps {
   /** Роли, которым открыт вложенный роут. Пустой список — никому. */

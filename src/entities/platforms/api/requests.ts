@@ -1,5 +1,6 @@
 import type {GetPlatformsResponse, PostPlatformRequest, PostPlatformResponse} from "../model/types.ts";
-import {api, ENDPOINTS} from "@/shared";
+import { api } from "@/shared/api";
+import { ENDPOINTS } from "@/shared/config";
 
 export const getPlatforms = async () : Promise<GetPlatformsResponse[]> => {
   const { data } = await api.get<GetPlatformsResponse[]>(ENDPOINTS.PLATFORMS)

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { Competence } from "@/features/my-competencies/model/types.ts";
+import type { Competence } from '../types';
 import type { Skill } from "@/entities/skill";
 
 interface SkillsStoreTypes {

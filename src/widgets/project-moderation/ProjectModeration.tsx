@@ -4,7 +4,7 @@ import { ApproveProjectButton, RejectProjectButton, RequestChangesProjectButton 
 import { getProjectFormatTranslation, ProjectInfo, ProjectReviewComment, useProjectReview, type ProjectCardData } from '@/entities/project'
 import { CheckpointList } from '@/entities/checkpoint'
 import { getSortedTags, TagBadge, TagBadgeList } from '@/entities/tag'
-import { ProjectSkeleton } from '@/shared'
+import { ProjectSkeleton } from '@/shared/ui/skeleton'
 
 interface ProjectModerationProps {
   project: ProjectCardData

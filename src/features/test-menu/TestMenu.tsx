@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { api } from '@/shared'
+import { api } from '@/shared/api'
 import styles from './TestMenu.module.css'
 
 // Хардкод эндпоинтов, чтобы не засорять shared/config/endpoints.ts

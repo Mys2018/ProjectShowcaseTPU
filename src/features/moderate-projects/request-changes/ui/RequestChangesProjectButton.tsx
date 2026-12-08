@@ -1,7 +1,9 @@
 import { useCallback, useState } from 'react'
 import styles from './RequestChangesProjectButton.module.css'
 import { useSetProjectStatus } from '@/entities/project'
-import { BigTextField, FilledButton, Modal, OutlineButton } from '@/shared'
+import { BigTextField } from '@/shared/ui/fields/text-field'
+import { FilledButton, OutlineButton } from '@/shared/ui/elements/buttons'
+import { Modal } from '@/shared/ui/modals/modal'
 
 interface RequestChangesProjectButtonProps {
   projectId: string

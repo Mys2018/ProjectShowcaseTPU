@@ -290,6 +290,8 @@ export const InfoTooltip = ({
     }
   };
 
+  const isIconTrigger = Boolean(type);
+
   return (
     <div
       ref={triggerRef}
@@ -298,9 +300,10 @@ export const InfoTooltip = ({
       onMouseLeave={handleMouseLeave}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
-      tabIndex={0}
-      role="button"
-      aria-expanded={isVisible}
+      tabIndex={isIconTrigger ? 0 : undefined}
+      role={isIconTrigger ? "button" : undefined}
+      aria-expanded={isIconTrigger ? isVisible : undefined}
+      aria-label={isIconTrigger ? (title || 'Подсказка') : undefined}
     >
       {type ? getIconByType(type, iconClassName || '') : children}
 

@@ -1,5 +1,5 @@
 import styles from './MyApplicationsSheet.module.css'
-import { useCancelApplication } from '../model/applications'
+import { useCancelApplication } from '@/features/cancel-application'
 import { type Application } from '@/entities/application'
 import { type ProjectCardData } from '@/entities/project'
 
