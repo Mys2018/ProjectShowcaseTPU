@@ -36,6 +36,8 @@
   display: flex;
   flex-direction: column;
   position: relative;
+  min-width: 0;
+  overflow: hidden;
   gap: 12px;
   padding: 12px;
   background-color: white;
@@ -46,10 +48,15 @@
   font: var(--widget-title-platform);
   color: var(--color-gray-900);
   margin-right: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .info {
   display: flex;
+  min-width: 0;
+  overflow: hidden;
   gap: 5px;
   align-items: center;
 }

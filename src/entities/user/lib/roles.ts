@@ -7,13 +7,26 @@ export const getHighestRole = (roles: UserRole[]): UserRole => {
 }
 
 export const getSwitchableRoles = (roles: UserRole[]): UserSwitchableRole[] => {
-  return roles
-    .filter(r => r.type === 'Student' || r.type === 'Curator' || r.type === 'Mentor' || r.type === 'Moderator')
-    .sort((a, b) => a.weight - b.weight)
+  const result = new Map<UserSwitchableRole['type'], UserSwitchableRole>()
+
+  for (const role of roles) {
+    if (role.type === 'Student' || role.type === 'Curator' || role.type === 'Moderator') {
+      if (!result.has(role.type)) {
+        result.set(role.type, role)
+      }
+    } else if (role.type === 'Mentor') {
+      // Mentor shares the single Curator UI tab so there is never a separate "Ментор" tab.
+      if (!result.has('Curator')) {
+        result.set('Curator', { type: 'Curator', weight: ROLE_WEIGHTS.Curator })
+      }
+    }
+  }
+
+  return Array.from(result.values()).sort((a, b) => a.weight - b.weight)
 }
 
 export const isManagerRole = (roleType: UserSwitchableRole['type'] | null | undefined): boolean => {
-  return roleType === 'Curator' || roleType === 'Mentor'
+  return roleType === 'Curator'
 }
 
 export const canCreateProjects = (user?: Pick<User, 'capabilities'> | null): boolean => {

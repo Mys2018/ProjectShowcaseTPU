@@ -91,7 +91,6 @@ export function MyPlatformBanner({ children }: { children?: ReactElement }) {
         </Banner>
       )
     case 'Curator':
-    case 'Mentor':
       return (
         <Banner
           className={styles.banner}

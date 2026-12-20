@@ -4,7 +4,7 @@ import { CuratorProjectCard, DraftProjectCard } from '@/features/platform-projec
 import { useProjectDraft } from '@/entities/project';
 import { isActiveParticipatingProject, useCuratedProjects } from "@/entities/project";
 import { ProjectSkeleton } from "@/shared/ui/skeleton";
-import GradingReminder from '@/shared/assets/3d/Grading_Reminder.png';
+import GradingReminder from '@/shared/assets/3d/Grading_Reminder.webp';
 import { ClosingBanner } from "@/shared/ui/closing-banner";
 import { useModalStore } from "@/shared/model";
 

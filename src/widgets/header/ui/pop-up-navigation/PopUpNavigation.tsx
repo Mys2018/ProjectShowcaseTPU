@@ -47,7 +47,6 @@ const getRoleSection = (roleType: UserSwitchableRole['type']): RoleSection => {
         ]
       }
     case 'Curator':
-    case 'Mentor':
       return {
         id: 'project-management',
         title: 'Управление проектами',
@@ -128,10 +127,9 @@ export function PopUpNavigation() {
             return acc
           }, [])
           .map(({ role, section }) => {
-            const roleClass = role.type === 'Mentor' ? 'Curator' : role.type
             return (
               <div key={section.id} className={styles.section}>
-                <div className={clsx(styles.head, styles[roleClass], isExtended && styles.extended)}>
+                <div className={clsx(styles.head, styles[role.type], isExtended && styles.extended)}>
                   <p className={styles.title}>{section.title}</p>
                 </div>
               {section.subSections.map(subSection => {

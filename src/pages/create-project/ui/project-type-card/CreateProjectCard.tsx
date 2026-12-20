@@ -3,9 +3,9 @@ import {ProjectCardData} from './data.ts'
 import { typeProjectsLabel } from '@/entities/project';
 import clsx from "clsx";
 import {SmallGreenButton} from "@/shared/ui/elements/buttons";
-import EduPrewSrc from '@/shared/assets/3d/Educational_Preview.png'
-import CasePrewSrc from '@/shared/assets/3d/Сase_Preview.png'
-import RealPrewSrc from '@/shared/assets/3d/Real_Preview.png'
+import EduPrewSrc from '@/shared/assets/3d/Educational_Preview.webp'
+import CasePrewSrc from '@/shared/assets/3d/Сase_Preview.webp'
+import RealPrewSrc from '@/shared/assets/3d/Real_Preview.webp'
 
 type ProjectType = 'Case' | 'Real' | 'Study'
 

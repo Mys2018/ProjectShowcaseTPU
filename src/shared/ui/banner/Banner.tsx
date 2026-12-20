@@ -1,8 +1,8 @@
 import clsx from 'clsx'
 import type { ReactElement, ReactNode } from 'react'
-import StudentMain from '../../assets/3d/Student_main.png'
-import ModeratorMain from '../../assets/3d/Moderator_main.png'
-import MentorMain from '../../assets/3d/Mentor_main.png'
+import StudentMain from '../../assets/3d/Student_main.webp'
+import ModeratorMain from '../../assets/3d/Moderator_main.webp'
+import MentorMain from '../../assets/3d/Mentor_main.webp'
 import styles from './Banner.module.css'
 
 interface BannerProps {

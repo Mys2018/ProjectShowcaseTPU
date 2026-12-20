@@ -1,5 +1,7 @@
 .profileWidget {
   width: 100%;
+  min-width: 0;
+  overflow: hidden;
 
   position: relative;
   box-sizing: border-box;

@@ -18,7 +18,7 @@ export function ProjectActivitiesTabs({ className }: ProjectActivitiesTabsProps)
     if (location.pathname.startsWith(ROUTES.MANAGE.BASE)) return 'Curator'
     if (location.pathname.startsWith(ROUTES.MODERATION.BASE)) return 'Moderator'
     if (location.pathname.startsWith(ROUTES.ACTIVITY.BASE)) return 'Student'
-    return preferredRoleType === 'Mentor' ? 'Curator' : preferredRoleType
+    return preferredRoleType
   })()
 
   const getTabItems: () => HorizontalTabItem<string>[] = () => {

@@ -100,7 +100,7 @@ export const LinkBlock = ({ linksObj }: LinkBlockProps) => {
                     <h6 className={clsx(link.type === 'element' && styles.special)}>
                       {getLabel(link.type)}
                     </h6>
-                    <p className={clsx(link.type === 'element' && styles.special)}>
+                    <p className={clsx(link.type === 'element' && styles.special)} title={link.link}>
                       {link.link}
                     </p>
                   </div>

@@ -4,7 +4,7 @@ import { InfoTooltip } from '@/shared/ui/info-tooltip'
 import { TextSkeleton } from '@/shared/ui/skeleton'
 import type { ClosingDiscipline } from './model/types'
 import styles from './YourPointsWidget.module.css'
-import ShopTooltipeSrc from '@/shared/assets/3d/Shop_Tooltipe.png'
+import ShopTooltipeSrc from '@/shared/assets/3d/Shop_Tooltipe.webp'
 
 type YourPointsWidgetProps = {
   disciplines?: ClosingDiscipline[]

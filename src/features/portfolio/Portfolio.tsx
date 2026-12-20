@@ -4,7 +4,7 @@ import BackIcon from '@/shared/ui/icons/back.svg?react';
 import {useEffect, useState} from "react";
 import {useUpdateProfileMeta} from "@/entities/user";
 import {normalizeExternalUrl} from "@/shared/lib";
-import PortfolioSrc from '@/shared/assets/3d/Portfolio.png'
+import PortfolioSrc from '@/shared/assets/3d/Portfolio.webp'
 
 type PortfolioProps = {
   firstValue: string;

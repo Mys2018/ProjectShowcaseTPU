@@ -59,6 +59,8 @@
 .nameContainer {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
   gap: 6px;
   padding: 4px 0;
   justify-content: center;
@@ -67,16 +69,24 @@
 .name {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
   width: 100%;
 }
 
 .name p {
-  font: var(--ALS-16-400)
+  font: var(--ALS-16-400);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .group {
   width: 100%;
-  font: var(--body-small-platform)
+  font: var(--body-small-platform);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .editBody {

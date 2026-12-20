@@ -16,14 +16,15 @@ export const LinkBlock = ({title, service, link} : LinkBlockProps) => {
 
   return (
     <div className={styles.body}>
-      <p className={styles.title}>{title}</p>
+      <p className={styles.title} title={title}>{title}</p>
       <a
         className={styles.linkBlock}
         href={safeLink}
         target="_blank"
         rel="noopener noreferrer"
+        title={service}
       >
-        <p className={styles.service}>{service}</p>
+        <p className={styles.service} title={service}>{service}</p>
         <OpenIcon className={styles.openIcon} />
 
       </a>

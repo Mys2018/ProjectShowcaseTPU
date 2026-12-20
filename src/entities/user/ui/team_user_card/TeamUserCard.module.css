@@ -63,6 +63,9 @@
   font: var(--field-label-interface);
   color: var(--color-gray-600);
   white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .course {
@@ -139,5 +142,7 @@
 .twoLinesContainer {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
   gap: 2px
 }

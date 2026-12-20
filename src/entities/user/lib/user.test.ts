@@ -78,15 +78,15 @@ describe('user roles', () => {
     expect(getHighestRole([]).type).toBe('Default')
   })
 
-  it('orders switchable roles by weight and leaves the input intact', () => {
+  it('orders switchable roles by weight, collapses Mentor into Curator, and leaves input intact', () => {
     expect(getSwitchableRoles(roles).map(role => role.type)).toEqual(['Student', 'Curator'])
-    expect(getSwitchableRoles([...roles, { type: 'Mentor', weight: 3 }]).map(role => role.type)).toEqual(['Student', 'Curator', 'Mentor'])
+    expect(getSwitchableRoles([...roles, { type: 'Mentor', weight: 3 }]).map(role => role.type)).toEqual(['Student', 'Curator'])
+    expect(getSwitchableRoles([{ type: 'Mentor', weight: 3 }, studentRole]).map(role => role.type)).toEqual(['Student', 'Curator'])
     expect(roles.map(role => role.type)).toEqual(['Admin', 'Curator', 'Student'])
   })
 
   it('recognizes manager roles and project creation capability', () => {
     expect(isManagerRole('Curator')).toBe(true)
-    expect(isManagerRole('Mentor')).toBe(true)
     expect(isManagerRole('Student')).toBe(false)
     expect(canCreateProjects({ capabilities: ['CanCreateProjects'] })).toBe(true)
     expect(canCreateProjects({ capabilities: [] })).toBe(false)

@@ -206,11 +206,9 @@ export function MyPlatformPage() {
     <UserRowSkeleton className={styles.skeleton} />
   )
 
-  const roleThemeKey = preferredRoleType === 'Mentor' ? 'Curator' : preferredRoleType
-
   return (
     <div className={styles.scrollContainer} ref={scrollRef}>
-      <div className={clsx(styles.container, roleThemeKey && styles[roleThemeKey])}>
+      <div className={clsx(styles.container, preferredRoleType && styles[preferredRoleType])}>
         <span className={clsx(styles.cover, styles.scrollable)} ref={coverRef} />
         <span className={clsx(styles.cover, styles.fixed)} ref={coverFixedRef} />
         <span className={clsx(styles.cover, styles.shaped)} ref={coverShapedRef} />
