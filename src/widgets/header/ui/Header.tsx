@@ -6,6 +6,7 @@ import clsx from "clsx";
 import EnterButton from './EnterButton/EnterButton';
 import { SwitchWorkSpace } from "@/features/switch-workspace";
 import {SwitchMyPlatform} from "@/features/switch-my-platform";
+import { SwitchProjectMenu } from "@/features/switch-projects";
 import {useAuthStore} from "@/entities/user";
 import HeartIcon from '@/shared/ui/icons/heart.svg?react'
 import BellIcon from '@/shared/ui/icons/bell.svg?react'
@@ -93,6 +94,7 @@ export default function Header() {
       </header>
       <div className={styles.switchWrap}>
           <SwitchMyPlatform />
+          <SwitchProjectMenu />
       </div>
 
     </div>

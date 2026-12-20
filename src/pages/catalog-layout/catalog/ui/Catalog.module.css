@@ -4,25 +4,16 @@
   flex: 1;
   min-height: 0;
   grid-template-columns: 300px 1fr;
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto 1fr;
   max-width: 1560px;
-  padding: 20px 20px 0;
+  padding: 48px 20px 0;
   overflow: hidden;
   position: relative;
 }
 
-.switcherPart {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  display: flex;
-  justify-content: center;
-  flex-shrink: 0;
-  padding: 0 16px 20px;
-}
-
 .searchPart {
   grid-column: 1;
-  grid-row: 2;
+  grid-row: 1;
   flex-shrink: 0;
 
   padding: 0 16px 8px;
@@ -30,7 +21,7 @@
 
 .projectHeader {
   grid-column: 2;
-  grid-row: 2;
+  grid-row: 1;
   flex-shrink: 0;
 
   padding: 0 16px;
@@ -40,7 +31,7 @@
   display: flex;
   flex-direction: column;
   grid-column: 1;
-  grid-row: 3;
+  grid-row: 2;
   min-height: 0;
 
   overflow-y: auto;
@@ -62,7 +53,7 @@
   min-height: 0;
   flex-direction: column;
   grid-column: 2;
-  grid-row: 3;
+  grid-row: 2;
 
   padding: 4px 16px 0;
 
@@ -78,7 +69,7 @@
     position: absolute;
     display: block;
     grid-column: 2;
-    grid-row: 3;
+    grid-row: 2;
     top: 0;
     left: 0;
     width: 100%;
@@ -112,11 +103,6 @@
     display: none;
   }
 
-  .switcherPart {
-    width: 100%;
-    padding: 0 16px 12px;
-  }
-
   .filterPart {
     display: none;
   }
@@ -141,12 +127,7 @@
 @media (max-width: 768px) {
   .mainContent {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto 1fr;
-  }
-
-  .switcherPart {
-    width: 100%;
-    padding: 0 16px 12px;
+    grid-template-rows: auto auto 1fr;
   }
 
   .filterPart {
@@ -155,17 +136,17 @@
 
   .searchPart {
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 1;
   }
 
   .projectHeader {
     grid-column: 1;
-    grid-row: 3;
+    grid-row: 2;
   }
 
   .projectsPart {
     grid-column: 1;
-    grid-row: 4;
+    grid-row: 3;
   }
 }
 

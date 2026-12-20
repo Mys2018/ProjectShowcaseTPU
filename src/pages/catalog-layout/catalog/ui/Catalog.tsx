@@ -6,7 +6,6 @@ import { ProjectsHeader } from '@/widgets/projects-header';
 import { MobileSearchBar } from "@/widgets/mobile-search-bar";
 import { ProjectsGrid } from '@/widgets/projects-grid';
 import { Filter, SearchField, useFilterStore } from '@/features/filter';
-import { SwitchProjectMenu } from '@/features/switch-projects';
 import { Drawer } from '@/shared/ui/drawer';
 import { MOBILE_BREAKPOINT } from "@/shared/lib";
 import { ROUTES } from '@/shared/config';
@@ -98,9 +97,6 @@ export const Catalog = () => {
       <aside className={styles.filterPart} ref={filterRef} onScroll={handleScroll}>
         <Filter />
       </aside>
-      <div className={styles.switcherPart}>
-        <SwitchProjectMenu className={styles.switcher} />
-      </div>
       <section className={styles.projectHeader}>
         <ProjectsHeader />
       </section>
