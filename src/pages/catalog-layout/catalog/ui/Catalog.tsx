@@ -1,22 +1,36 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMediaQuery } from "usehooks-ts";
 import { useLocation } from "react-router-dom";
 import styles from './Catalog.module.css'
 import { ProjectsHeader } from '@/widgets/projects-header';
 import { MobileSearchBar } from "@/widgets/mobile-search-bar";
 import { ProjectsGrid } from '@/widgets/projects-grid';
-import { Filter, SearchField } from '@/features/filter';
+import { Filter, SearchField, useFilterStore } from '@/features/filter';
+import { SwitchProjectMenu } from '@/features/switch-projects';
 import { Drawer } from '@/shared/ui/drawer';
 import { MOBILE_BREAKPOINT } from "@/shared/lib";
 import { ROUTES } from '@/shared/config';
 
 export const Catalog = () => {
   const location = useLocation();
+  const setPage = useFilterStore(state => state.setPage);
 
   const isMobile = useMediaQuery(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
+  const mainContentRef = useRef<HTMLDivElement>(null);
   const filterRef = useRef<HTMLDivElement>(null);
   const projectsRef = useRef<HTMLDivElement>(null);
+  const prevPathnameRef = useRef(location.pathname);
+
+  useEffect(() => {
+    if (prevPathnameRef.current !== location.pathname) {
+      prevPathnameRef.current = location.pathname;
+      setPage(1);
+      projectsRef.current?.scrollTo({ top: 0 });
+      filterRef.current?.scrollTo({ top: 0 });
+      mainContentRef.current?.scrollTo({ top: 0 });
+    }
+  }, [location.pathname, setPage]);
 
   const programmaticScrolls = useRef(new WeakSet<HTMLElement>());
 
@@ -59,7 +73,7 @@ export const Catalog = () => {
   }
 
   return (
-    <div className={styles.mainContent}>
+    <div className={styles.mainContent} ref={mainContentRef}>
       {isMobile ? (
         <>
           <MobileSearchBar onOpenFilters={() => setIsFilterDrawerOpen(true)} />
@@ -84,6 +98,9 @@ export const Catalog = () => {
       <aside className={styles.filterPart} ref={filterRef} onScroll={handleScroll}>
         <Filter />
       </aside>
+      <div className={styles.switcherPart}>
+        <SwitchProjectMenu className={styles.switcher} />
+      </div>
       <section className={styles.projectHeader}>
         <ProjectsHeader />
       </section>
