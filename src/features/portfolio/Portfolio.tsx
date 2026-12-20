@@ -14,13 +14,10 @@ type PortfolioProps = {
 export function Portfolio({ readonly, firstValue }: PortfolioProps) {
   const [value, setValue] = useState<string>(firstValue);
   const [savedValue, setSavedValue] = useState<string>(firstValue);
-  const [isError, setIsError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const { mutate: updateProfileMeta } = useUpdateProfileMeta();
+  const { mutate: updateProfileMeta, isPending } = useUpdateProfileMeta();
 
-  // useUpdateProfileMeta инвалидирует me()/user(id): после чужих правок
-  // профиля придёт новое firstValue — без синхронизации инпут жил бы
-  // своей жизнью относительно сервера.
   useEffect(() => {
     setValue(firstValue);
     setSavedValue(firstValue);
@@ -28,28 +25,55 @@ export function Portfolio({ readonly, firstValue }: PortfolioProps) {
 
   const isEdit = value !== savedValue;
 
-  const handleSubmit = () => {
-    // Домен без схемы («github.com/user») — законный ввод: нормализуем
-    // сами, но javascript:/data: не пропускаем ни в каком виде.
-    const normalized = normalizeExternalUrl(value);
+  const handleDelete = () => {
+    setErrorMessage(null);
+    updateProfileMeta(
+      { portfolioLink: null },
+      {
+        onSuccess: () => {
+          setValue('');
+          setSavedValue('');
+          setErrorMessage(null);
+        },
+        onError: () => {
+          setErrorMessage('Не удалось удалить ссылку. Прежняя ссылка сохранена.');
+        },
+      }
+    );
+  };
 
-    if (!normalized) {
-      setIsError(true);
+  const handleSubmit = () => {
+    if (!value.trim() && savedValue) {
+      handleDelete();
       return;
     }
 
-    setIsError(false);
-    setValue(normalized);
-    setSavedValue(normalized);
+    const normalized = normalizeExternalUrl(value);
 
-    updateProfileMeta({
-      portfolioLink: normalized
-    });
+    if (!normalized) {
+      setErrorMessage('Прикрепите действующую ссылку');
+      return;
+    }
+
+    setErrorMessage(null);
+    updateProfileMeta(
+      { portfolioLink: normalized },
+      {
+        onSuccess: () => {
+          setValue(normalized);
+          setSavedValue(normalized);
+          setErrorMessage(null);
+        },
+        onError: () => {
+          setErrorMessage('Не удалось сохранить изменения. Попробуйте ещё раз.');
+        },
+      }
+    );
   }
 
   const handleCancel = () => {
     setValue(savedValue);
-    setIsError(false);
+    setErrorMessage(null);
   }
 
   return (
@@ -64,7 +88,7 @@ export function Portfolio({ readonly, firstValue }: PortfolioProps) {
           </p>
         )}
         <div className={styles.validContainer}>
-          <div className={clsx(styles.inputWrapper, isError && styles.errorState)}>
+          <div className={clsx(styles.inputWrapper, errorMessage && styles.errorState)}>
             <input
               name="portfolioLink"
               id="portfolioLink"
@@ -73,30 +97,35 @@ export function Portfolio({ readonly, firstValue }: PortfolioProps) {
               value={value}
               onChange={(e) => {
                 setValue(e.target.value);
-                if (isError) setIsError(false)
+                if (errorMessage) setErrorMessage(null)
               }}
-              disabled={readonly}
+              disabled={readonly || isPending}
               className={styles.input}
               placeholder={readonly ? "Портфолио отсутствует" : "Вставьте ссылку на портфолио"}
             />
             {!readonly ? (
               <div className={styles.buttonContainer}>
+                {savedValue && !isEdit && (
+                  <button type="button" className={styles.deleteButton} onClick={handleDelete} disabled={isPending}>
+                    Удалить ссылку
+                  </button>
+                )}
                 {isEdit && (
-                  <button className={styles.cancelButton} onClick={handleCancel}>
+                  <button type="button" className={styles.cancelButton} onClick={handleCancel} disabled={isPending}>
                     Отмена
                   </button>
                 )}
 
-                <button className={styles.saveButton} onClick={handleSubmit} disabled={!isEdit}>
-                  Сохранить
+                <button type="button" className={styles.saveButton} onClick={handleSubmit} disabled={!isEdit || isPending}>
+                  {isPending ? 'Сохранение...' : 'Сохранить'}
                 </button>
               </div>
             ) : (
-              <button className={styles.saveButton}
+              <button
+                type="button"
+                className={styles.saveButton}
                 disabled={!value}
                 onClick={ () => {
-                  // Значение хранится на бэкенде: не доверяем схеме на рендере.
-                  // Старые записи могли остаться без схемы — нормализуем.
                   const normalized = normalizeExternalUrl(value);
                   if (normalized) {
                     window.open(normalized, '_blank', 'noopener, noreferrer');
@@ -110,9 +139,9 @@ export function Portfolio({ readonly, firstValue }: PortfolioProps) {
             )}
           </div>
 
-          {isError && (
-            <p className={styles.errorText}>
-              Прикрепите действующую ссылку
+          {errorMessage && (
+            <p className={styles.errorText} role="alert">
+              {errorMessage}
             </p>
           )}
         </div>

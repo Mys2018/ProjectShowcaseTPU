@@ -4,12 +4,14 @@ import clsx from 'clsx'
 import styles from './MobileNavBar.module.css'
 import PlatformIcon from '@/shared/ui/icons/nav-platform.svg?react'
 import ResearchIcon from '@/shared/ui/icons/nav-research.svg?react'
-import { useMobileChrome } from '@/shared/lib'
+import { useAuthStore } from '@/entities/user'
+import { saveReturnTo, useMobileChrome } from '@/shared/lib'
 import { ROUTES } from '@/shared/config'
 
 export function MobileNavBar() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  const authStatus = useAuthStore(state => state.status)
   const { panelTransform, panelAnimate, panelHidden } = useMobileChrome(true, pathname)
 
   const isProjects = pathname.startsWith(ROUTES.PROJECTS.BASE)
@@ -54,7 +56,14 @@ export function MobileNavBar() {
           ref={el => { tabsRef.current[1] = el }}
           type="button"
           className={clsx(styles.tab, isPlatform && styles.active)}
-          onClick={() => void navigate(ROUTES.MAIN)}
+          onClick={() => {
+            if (authStatus !== 'authenticated') {
+              saveReturnTo(ROUTES.MAIN)
+              void navigate(ROUTES.LOGIN)
+            } else {
+              void navigate(ROUTES.MAIN)
+            }
+          }}
         >
           <span className={clsx(styles.icon, styles.iconPlatform)}>
             <PlatformIcon />

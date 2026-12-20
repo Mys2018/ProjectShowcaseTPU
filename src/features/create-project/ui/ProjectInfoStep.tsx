@@ -22,6 +22,10 @@ interface ProjectInfoStepProps {
   onSubmit: () => void;
   onSaveDraft: () => void;
   isEditMode?: boolean;
+  canSubmit?: boolean;
+  submitLabel?: string;
+  submitError?: string | null;
+  submitNotice?: string | null;
   review?: string | undefined;
   isReviewLoading?: boolean;
   partners: { value: string; verbose: string }[];
@@ -41,6 +45,10 @@ export function ProjectInfoStep({
   onSubmit,
   onSaveDraft,
   isEditMode,
+  canSubmit = true,
+  submitLabel,
+  submitError,
+  submitNotice,
   review,
   isReviewLoading,
   partners,
@@ -117,6 +125,13 @@ export function ProjectInfoStep({
         </div>
       </div>
 
+      {(submitNotice || submitError) && (
+        <div className={styles.statusBanner} role={submitError ? 'alert' : 'status'}>
+          {submitNotice && <p className={styles.noticeText}>{submitNotice}</p>}
+          {submitError && <p className={styles.errorText}>{submitError}</p>}
+        </div>
+      )}
+
       <div className={styles.buttonBlock}>
         <div>
           {!isFirstStep && (
@@ -145,9 +160,9 @@ export function ProjectInfoStep({
             />
           ) : (
             <FilledButton
-              textButton={isPending ? 'Отправка...' : 'Отправить на модерацию'}
+              textButton={isPending ? 'Отправка...' : (submitLabel ?? 'Отправить на модерацию')}
               onClick={onSubmit}
-              disabled={isPending}
+              disabled={isPending || !canSubmit}
             />
           )}
         </div>

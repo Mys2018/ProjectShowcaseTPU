@@ -7,7 +7,7 @@ import { AboutMe } from "@/features/about-me";
 import { MyCompetenciesList } from "@/features/my-competencies";
 import { Portfolio } from "@/features/portfolio";
 import { useSkillsStore } from '@/features/my-competencies';
-import { useMe } from '@/entities/user';
+import { useAuthStore, useMe } from '@/entities/user';
 import EyeIcon from '@/shared/ui/icons/eye.svg?react';
 import { useModalStore } from '@/shared/model';
 import { BackLink } from '@/shared/ui/back-link';
@@ -20,6 +20,7 @@ type EditorState = { hasUnsavedChanges: boolean };
 
 export const MyProfile = () => {
   const navigate = useNavigate();
+  const authStatus = useAuthStore(s => s.status);
   const { data: user, isLoading, isError } = useMe();
   const [editing, setEditing] = useState<(EditorState & { block: EditBlock }) | null>(null);
   const activeEditBlock = editing?.block;
@@ -43,7 +44,9 @@ export const MyProfile = () => {
 
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      Boolean(editing?.hasUnsavedChanges) && currentLocation.pathname !== nextLocation.pathname
+      authStatus === 'authenticated' &&
+      Boolean(editing?.hasUnsavedChanges) &&
+      currentLocation.pathname !== nextLocation.pathname
   );
 
   useEffect(() => {
@@ -66,6 +69,10 @@ export const MyProfile = () => {
       });
     }
   }, [blocker, openModal, closeModal]);
+
+  if (authStatus !== 'authenticated') {
+    return null;
+  }
 
   if (isLoading || (!user && !isError)) {
     return <MyProfileSkeleton />;

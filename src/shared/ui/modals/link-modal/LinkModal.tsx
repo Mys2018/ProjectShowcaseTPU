@@ -6,8 +6,8 @@ import { DeleteButton, FilledButton, GreyButton } from "@/shared/ui/elements/but
 type LinkModalProps = {
   isOpen: boolean,
   onClose: () => void,
-  onSubmit: (value: string) => void,
-  onDelete: () => void,
+  onSubmit: (value: string) => void | Promise<void>,
+  onDelete: () => void | Promise<void>,
   firstValue?: string
   typeLink: string
 }
@@ -24,9 +24,12 @@ const formatSocialLink = (input: string): string => {
 
 export function LinkModal({ isOpen, onClose, onSubmit, onDelete, firstValue = '', typeLink }: LinkModalProps) {
   const [value, setValue] = useState(() => formatSocialLink(firstValue))
+  const [isPending, setIsPending] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   useEffect(() => {
     setValue(formatSocialLink(firstValue || ''));
+    setErrorMessage(null);
   }, [firstValue]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -55,15 +58,31 @@ export function LinkModal({ isOpen, onClose, onSubmit, onDelete, firstValue = ''
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const finalValue = value === '@' ? '' : value;
-    onSubmit(finalValue)
-    onClose()
+    setErrorMessage(null);
+    setIsPending(true);
+    try {
+      await onSubmit(finalValue);
+      onClose();
+    } catch {
+      setErrorMessage('Не удалось сохранить контакт. Попробуйте ещё раз.');
+    } finally {
+      setIsPending(false);
+    }
   }
 
-  const handleDelete = () => {
-    onDelete()
-    onClose()
+  const handleDelete = async () => {
+    setErrorMessage(null);
+    setIsPending(true);
+    try {
+      await onDelete();
+      onClose();
+    } catch {
+      setErrorMessage('Не удалось удалить контакт. Попробуйте ещё раз.');
+    } finally {
+      setIsPending(false);
+    }
   }
 
   return (
@@ -75,7 +94,7 @@ export function LinkModal({ isOpen, onClose, onSubmit, onDelete, firstValue = ''
           </h3>
           {
             <DeleteButton
-              onClick={handleDelete}
+              onClick={() => void handleDelete()}
               textButton={'Удалить'}
             />
           }
@@ -90,8 +109,14 @@ export function LinkModal({ isOpen, onClose, onSubmit, onDelete, firstValue = ''
           onChange={handleChange}
           onFocus={handleFocus}
           onBlur={handleBlur}
+          disabled={isPending}
           placeholder={"@id"}
         />
+        {errorMessage && (
+          <p role="alert" style={{ color: 'var(--color-red, #e53e3e)', font: 'var(--inter-12-400)', marginTop: 8 }}>
+            {errorMessage}
+          </p>
+        )}
       </Modal.Body>
 
       <Modal.Footer>
@@ -101,9 +126,9 @@ export function LinkModal({ isOpen, onClose, onSubmit, onDelete, firstValue = ''
             textButton={'Отмена'}
           />
           <FilledButton
-            onClick={handleSubmit}
-            disabled={firstValue === value}
-            textButton={'Сохранить изменения'}
+            onClick={() => void handleSubmit()}
+            disabled={firstValue === value || isPending}
+            textButton={isPending ? 'Сохранение...' : 'Сохранить изменения'}
           />
         </div>
       </Modal.Footer>

@@ -7,7 +7,7 @@ import {
   useMe,
   useUserById,
 } from '@/entities/user'
-import { getMemberRoleName, type ProjectCardData } from '@/entities/project'
+import { getMemberRoleName, getPublicProjectStatus, type ProjectCardData } from '@/entities/project'
 import CheckIcon from '@/shared/ui/icons/check.svg?react'
 import { ImageSkeleton, TextSkeleton } from '@/shared/ui/skeleton'
 
@@ -75,6 +75,8 @@ export const ProjectTeam = (props: ProjectTeamProps) => {
       })
     : true
 
+  const publicStatus = props.project ? getPublicProjectStatus(props.project) : 'Recruiting'
+  const isRecruiting = publicStatus === 'Recruiting'
   const canShowAddBlock = !isInTeam && hasFreePlaces
 
   return (
@@ -117,12 +119,29 @@ export const ProjectTeam = (props: ProjectTeamProps) => {
         )}
         {canShowAddBlock && (
           <div className={styles.addBlock}>
-            <p>
-              Места в команде ещё свободны. Выберите свою компетенцию!
-            </p>
-            <button onClick={props.openFreeCompetency}>
-              Выбрать
-            </button>
+            {isRecruiting ? (
+              <>
+                <p>
+                  Места в команде ещё свободны. Выберите свою компетенцию!
+                </p>
+                {props.openFreeCompetency && (
+                  <button type="button" onClick={props.openFreeCompetency}>
+                    Выбрать
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <p>
+                  Набор в команду завершён.
+                </p>
+                {props.openFreeCompetency && (
+                  <button type="button" onClick={props.openFreeCompetency}>
+                    Посмотреть компетенции
+                  </button>
+                )}
+              </>
+            )}
           </div>
         )}
       </div>

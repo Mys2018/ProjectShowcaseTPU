@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { useEffect, useState } from 'react'
 import styles from './ParticipatingProjectsPage.module.css'
-import { getFilteredProjects } from './lib/filterParticipatingProjects'
+import { getFilteredProjects, type ArchiveGradeFilter } from './lib/filterParticipatingProjects'
 import { StudentParticipatingProjectCard } from '@/widgets/student-project-card'
 import { useMe } from '@/entities/user'
 import { CompletedProjects, NoProjectsFallback, useParticipatingProjects } from '@/entities/project'
@@ -18,12 +18,12 @@ export function ParticipatingProjectsPage() {
   const { data: me, isLoading: isMeLoading } = useMe()
   const myGrade = me?.grade ?? 1
 
-  const [selectedArchiveGrade, setSelectedArchiveGrade] = useState(myGrade)
-  useEffect(() => setSelectedArchiveGrade(myGrade), [me])
+  const [selectedArchiveGrade, setSelectedArchiveGrade] = useState<ArchiveGradeFilter>(myGrade)
+  useEffect(() => setSelectedArchiveGrade(myGrade), [myGrade])
 
-  const { activeProjects, archivedProjects } = me
-    ? getFilteredProjects(projects, me, selectedArchiveGrade)
-    : { activeProjects: [], archivedProjects: [] }
+  const { activeProjects, archivedProjects, hasUndatedArchived } = me
+    ? getFilteredProjects(projects, me, selectedArchiveGrade, myGrade)
+    : { activeProjects: [], archivedProjects: [], hasUndatedArchived: false }
 
   const hasActiveProjects = activeProjects.length > 0
   const hasArchivedProjects = archivedProjects.length > 0
@@ -70,10 +70,23 @@ export function ParticipatingProjectsPage() {
                 {i + 1} курс
               </button>
             ))}
+            {hasUndatedArchived && (
+              <button
+                className={clsx(styles.gradeButton, selectedArchiveGrade === 'other' && styles.active)}
+                onClick={() => setSelectedArchiveGrade('other')}
+                type='button'
+              >
+                Без привязки к курсу
+              </button>
+            )}
           </div>
         }
         isEmpty={!(isLoading || isMeLoading) && !hasArchivedProjects}
-        emptyTitle={`На ${selectedArchiveGrade} курсе вы не участвовали в проектах`}
+        emptyTitle={
+          selectedArchiveGrade === 'other'
+            ? 'Нет проектов без привязки к курсу'
+            : `На ${selectedArchiveGrade} курсе вы не участвовали в проектах`
+        }
         emptySubtitle="Выбирайте подходящие проекты из каталога. Все проекты, в которых вы участвовали, будут храниться здесь вместе со статистикой."
       >
         {isLoading || isMeLoading ? (

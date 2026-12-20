@@ -75,6 +75,7 @@ export interface ProjectCardData {
   }[];
   prdMeta: PrdMeta;
   isLiked: boolean;
+  isPromoted: boolean;
   /** TODO: заглушка — отзывов в API пока нет */
   hasMyReview: boolean;
   extended?: boolean;
@@ -168,6 +169,7 @@ export interface ProjectDto {
   prdMeta: PrdMeta;
   type?: ProjectFormat;
   isLikedByMe?: boolean;
+  isPromoted?: boolean;
   repository?: ProjectPlatformLink[];
   taskTracker?: ProjectPlatformLink[];
   designEnvironment?: ProjectPlatformLink[];

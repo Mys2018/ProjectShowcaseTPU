@@ -167,6 +167,7 @@ export function ProjectRoleCard({ form, index, globalSkills, isBlink }: ProjectR
                               skills={globalSkills.filter(g => g.roleTypeId === role.roleTypeId && !skills.find((s) => s.id === g.id))}
                               onSelect={handleAddSkill}
                               onClose={() => setPopoverOpen(false)}
+                              totalForCompetency={globalSkills.filter(g => g.roleTypeId === role.roleTypeId).length}
                             />
                           )}
 

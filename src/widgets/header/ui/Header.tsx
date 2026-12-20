@@ -62,7 +62,7 @@ export default function Header() {
           </div>
 
           {
-            status !== 'authenticated' && status !== 'loading' ?
+            status !== 'authenticated' ?
               <EnterButton/> : <div className={styles.right}>
                 <div className={styles.separator}/>
                 <div className={styles.buttonContainer}>

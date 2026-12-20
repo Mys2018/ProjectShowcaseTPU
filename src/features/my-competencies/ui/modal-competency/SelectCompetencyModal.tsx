@@ -16,15 +16,16 @@ interface SelectCompetencyModalProps {
 }
 
 export const SelectCompetencyModal = ({ isOpen, onClose, maxCount, initialSelectedIds, onSubmitCallback }: SelectCompetencyModalProps) => {
-  const { draftData, setCompetencies } = useSkillsStore();
+  const { setCompetencies } = useSkillsStore();
   const { data: roleTypesData = [], isLoading } = useCompetencies();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   useEffect(() => {
     if (isOpen) {
-      setSelectedIds(initialSelectedIds ?? draftData.map((c) => c.roleTypeId));
+      const currentDraft = useSkillsStore.getState().draftData;
+      setSelectedIds(initialSelectedIds ?? currentDraft.map((c) => c.roleTypeId));
     }
-  }, [isOpen, draftData, initialSelectedIds]);
+  }, [isOpen, initialSelectedIds]);
 
   const availableCompetencies = useMemo(() => {
     return Array.isArray(roleTypesData) ? roleTypesData : [];
@@ -59,7 +60,7 @@ export const SelectCompetencyModal = ({ isOpen, onClose, maxCount, initialSelect
   };
 
   const title = selectedIds.length > 0 ? 'Добавьте или измените компетенции' : 'Выбор компетенций';
-  const subtitle = `Выбрано ${selectedIds.length}/${limit}`;
+  const subtitle = `Выбрано компетенций: ${selectedIds.length} из ${limit}`;
   const errorMessage = selectedIds.length === 0 ? 'Выберите хотя бы 1 компетенцию' : null;
 
   return (

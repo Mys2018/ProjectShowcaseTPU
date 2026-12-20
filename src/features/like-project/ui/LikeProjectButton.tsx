@@ -6,17 +6,25 @@ import type { MouseEventHandler } from 'react'
 
 interface LikeProjectButtonProps {
   projectId: string
+  projectTitle?: string
   liked: boolean
   className?: string
   onClick?: MouseEventHandler<HTMLButtonElement>
 }
 
-export function LikeProjectButton({ projectId, liked, className, onClick }: LikeProjectButtonProps) {
+export function LikeProjectButton({ projectId, projectTitle, liked, className, onClick }: LikeProjectButtonProps) {
   const { mutate: toggleLikeProject, isPending } = useToggleLikeProject(liked)
+  const label = projectTitle
+    ? liked
+      ? `Убрать проект «${projectTitle}» из избранного`
+      : `Добавить проект «${projectTitle}» в избранное`
+    : liked
+      ? 'Убрать из избранного'
+      : 'Добавить в избранное'
   return (
     <button
       type='button'
-      aria-label={liked ? 'Убрать из избранного' : 'Добавить в избранное'}
+      aria-label={label}
       aria-pressed={liked}
       className={clsx(styles.button, liked && styles.active, className)}
       disabled={isPending}

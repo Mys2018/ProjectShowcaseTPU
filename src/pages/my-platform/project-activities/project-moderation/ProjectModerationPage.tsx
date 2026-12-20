@@ -1,26 +1,57 @@
 import clsx from 'clsx'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams, useLocation } from 'react-router-dom'
 import styles from './ProjectModerationPage.module.css'
-import { getSortedProjects } from './lib/getSortedProjects'
 import { ProjectModeration } from '@/widgets/project-moderation'
 import {
   NoProjectsFallback,
   ProjectCardVertical,
   ProjectModerationStatus,
+  useProjectDetails,
   useProjects,
   type ProjectCardData,
 } from '@/entities/project'
+import { Pagination } from '@/shared/ui/Pagination'
 import { ProjectSkeleton, TextSkeleton } from '@/shared/ui/skeleton'
 
+const MODERATION_PAGE_SIZE = 20
+
 export function ProjectModerationPage() {
-  const { data, isLoading, isError } = useProjects({ sort: 'created_desc' })
-  const projects = data ? getSortedProjects(data.projects) : []
+  const [page, setPage] = useState(1)
+  const { data, isLoading, isError } = useProjects({
+    status: ['Pending'],
+    sort: 'created_desc',
+    limit: MODERATION_PAGE_SIZE,
+    offset: (page - 1) * MODERATION_PAGE_SIZE,
+  })
+  const pageProjects = data?.projects ?? []
+  const total = data?.total ?? 0
+  const totalPages = Math.max(1, Math.ceil(total / MODERATION_PAGE_SIZE))
+
+  useEffect(() => {
+    if (total > 0 && (page - 1) * MODERATION_PAGE_SIZE >= total) {
+      setPage(totalPages)
+    }
+  }, [page, total, totalPages])
 
   const [searchParams] = useSearchParams()
   const location = useLocation()
   const queryProjectId = searchParams.get('projectId') || (location.state as { projectId?: string } | null)?.projectId
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(queryProjectId || null)
+
+  const shouldFetchDirectProject = Boolean(
+    queryProjectId && !pageProjects.some(p => p.id === queryProjectId)
+  )
+  const { data: directProject } = useProjectDetails(
+    shouldFetchDirectProject ? queryProjectId! : ''
+  )
+
+  const projects = useMemo(() => {
+    if (directProject && directProject.status === 'Pending' && !pageProjects.some(p => p.id === directProject.id)) {
+      return [directProject, ...pageProjects]
+    }
+    return pageProjects
+  }, [directProject, pageProjects])
 
   useEffect(() => {
     const targetId = searchParams.get('projectId') || (location.state as { projectId?: string } | null)?.projectId
@@ -66,6 +97,11 @@ export function ProjectModerationPage() {
                 headerSlot={<ProjectModerationStatus status={project.status} className={styles.status} />}
               />
             ))}
+        {totalPages > 1 && (
+          <div className={styles.pagination}>
+            <Pagination currentPage={page} onPageSelect={setPage} totalPages={totalPages} />
+          </div>
+        )}
       </aside>
       <div className={styles.content}>
         {isLoading ? (

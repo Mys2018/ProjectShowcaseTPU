@@ -45,7 +45,7 @@ export const router = createBrowserRouter([
               {
                 path: ROUTES.MANAGE.BASE,
                 element: (
-                  <RoleRoute roles={["Curator"]} />
+                  <RoleRoute roles={["Curator", "Mentor"]} />
                 ),
                 children: [
                   {

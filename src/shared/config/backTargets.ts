@@ -36,7 +36,7 @@ const TARGETS: Array<[path: string, label: string]> = [
   [ROUTES.PROJECTS.BASE, 'Все проекты платформы'],
 
   // TODO: сюда же просится имя пользователя вместо описания типа страницы.
-  [ROUTES.PROFILE.BY_ID, 'Профиль студента'],
+  [ROUTES.PROFILE.BY_ID, 'Профиль'],
   [ROUTES.PROFILE.BASE, 'Мой профиль'],
 
   [ROUTES.NOTIFICATION.BASE, 'Уведомления'],

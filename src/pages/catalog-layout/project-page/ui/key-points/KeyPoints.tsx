@@ -14,10 +14,42 @@ interface KeyPointsProps {
   checkpoints: KeyPoint[];
 }
 
+export const formatProjectDuration = (checkpoints: KeyPoint[]): string | null => {
+  const timestamps = checkpoints
+    .map(kp => parseDeadline(kp.deadline)?.getTime())
+    .filter((t): t is number => typeof t === 'number' && !Number.isNaN(t))
+
+  if (timestamps.length < 2) return null
+
+  const min = Math.min(...timestamps)
+  const max = Math.max(...timestamps)
+  const diffDays = Math.round((max - min) / (1000 * 60 * 60 * 24))
+  if (diffDays <= 0) return null
+
+  if (diffDays < 14) {
+    return `${diffDays} ${getPluralDays(diffDays)}`
+  }
+
+  if (diffDays < 30) {
+    const weeks = Math.round(diffDays / 7)
+    const mod10 = weeks % 10
+    const mod100 = weeks % 100
+    const unit = mod100 >= 11 && mod100 <= 19 ? 'недель' : mod10 === 1 ? 'неделя' : mod10 >= 2 && mod10 <= 4 ? 'недели' : 'недель'
+    return `${weeks} ${unit}`
+  }
+
+  const months = Math.max(1, Math.round(diffDays / 30))
+  const mod10 = months % 10
+  const mod100 = months % 100
+  const unit = mod100 >= 11 && mod100 <= 19 ? 'месяцев' : mod10 === 1 ? 'месяц' : mod10 >= 2 && mod10 <= 4 ? 'месяца' : 'месяцев'
+  return `${months} ${unit}`
+}
+
 export const KeyPoints = ({ checkpoints }: KeyPointsProps) => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const now = today.getTime();
+  const durationLabel = formatProjectDuration(checkpoints);
 
   // Find the first checkpoint that is NOT completed (ui.e. deadline is in the future or today)
   const activeIndex = checkpoints.findIndex(kp => {
@@ -33,10 +65,12 @@ export const KeyPoints = ({ checkpoints }: KeyPointsProps) => {
     <div className={styles.keyPoints}>
       <div className={styles.header}>
         <p className={styles.title}>Ключевые точки</p>
-        <div className={styles.leftTimeBlock}>
-          <CalendarIcon />
-          <p className={styles.leftTime}>{'4 месяца'}</p>
-        </div>
+        {durationLabel && (
+          <div className={styles.leftTimeBlock}>
+            <CalendarIcon />
+            <p className={styles.leftTime}>{durationLabel}</p>
+          </div>
+        )}
       </div>
 
       <div className={styles.listKeyPoints}>

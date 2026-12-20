@@ -16,7 +16,10 @@ type MyCompetenciesProps = {
   setPopoverOpenFor: (competenceId: string | null) => void;
   getSkillsForCompetence: (competenceId: string) => void;
   isLastCompetency?: boolean;
-
+  isSkillsLoading?: boolean;
+  isSkillsError?: boolean;
+  onRetrySkills?: () => void;
+  totalForCompetency?: number;
 };
 
 export function MyCompetencies({
@@ -29,7 +32,11 @@ export function MyCompetencies({
   popoverOpenFor,
   setPopoverOpenFor,
   getSkillsForCompetence,
-  isLastCompetency
+  isLastCompetency,
+  isSkillsLoading,
+  isSkillsError,
+  onRetrySkills,
+  totalForCompetency,
 }: MyCompetenciesProps) {
 
   if (!isEditing && data.skills.length === 0) {
@@ -91,6 +98,10 @@ export function MyCompetencies({
             skills={currentFullSkills}
             onSelect={addSkill}
             onClose={() => setPopoverOpenFor(null)}
+            isLoading={isSkillsLoading}
+            isError={isSkillsError}
+            onRetry={onRetrySkills}
+            totalForCompetency={totalForCompetency}
           />
         </>
       )}

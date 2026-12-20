@@ -103,7 +103,7 @@ export const Drawer = ({
         }}
       >
         {showHandle && <div className={styles.dragHandle}/>}
-        {children}
+        <div className={styles.content}>{children}</div>
       </div>
 
     </div>

@@ -10,7 +10,7 @@ const makeProject = (id: string, status: ProjectStatus, deadline = new Date(2025
   partner: { id: 'partner', name: '', profilePicture: '' }, status, meta: { title: id, description: '' },
   checkpoints: { id: 'checkpoints', title: '', checkpoints: [{ title: 'Открытие', deadline }] },
   roles: [{ roleId: 'role', roleTypeId: 'fallback', placesCount: 1, minPlacesCount: 0, places: 0, placeUserIds: [], meta: { name: '', description: '' }, skills: [] }],
-  prdMeta: { projectGoal: '' }, isLiked: false, hasMyReview: false, liked: false,
+  prdMeta: { projectGoal: '' }, isLiked: false, isPromoted: false, hasMyReview: false, liked: false,
 })
 
 const makeApplication = (status: Application['status'], year: number, applicationType: Application['applicationType'] = 'Application'): Application => ({
@@ -47,6 +47,7 @@ describe('participating projects', () => {
     expect(getFilteredProjects([active, autumn, spring, nextYear], { id: '7', grade: 2 }, 1)).toEqual({
       activeProjects: [{ project: active, competencyId: 'student-role' }],
       archivedProjects: [{ project: autumn, competencyId: 'fallback' }, { project: spring, competencyId: 'fallback' }],
+      hasUndatedArchived: false,
     })
   })
 

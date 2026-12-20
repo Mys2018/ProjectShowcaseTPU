@@ -53,13 +53,11 @@ export const mapProjectDtoToEntity = (dto: ProjectDto): ProjectCardData => {
 
     prdMeta: dto.prdMeta,
     isLiked: dto.isLikedByMe ?? false,
+    isPromoted: Boolean(dto.isPromoted),
     // TODO: заглушка под отзывы, пока их нет в API
     hasMyReview: (dto as { hasMyReview?: boolean }).hasMyReview ?? false,
 
     liked: dto.isLikedByMe ?? false,
-
-    extended: dto.tags?.some(t => t.tagId === 'ml' || t.tagId === 'fintech'),
-    brandColor: dto.id === '8201' ? '28be46' : undefined,
 
     repository: dto.repository,
     taskTracker: dto.taskTracker,

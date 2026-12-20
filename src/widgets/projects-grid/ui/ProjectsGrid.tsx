@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import type { ReactElement } from 'react'
+import { useEffect, type ReactElement } from 'react'
 import { useNavigate } from 'react-router-dom'
 import styles from './ProjectsGrid.module.css'
 import { useFilterStore } from '@/features/filter'
@@ -23,16 +23,18 @@ interface ProjectsGridProps {
   type?: 'liked' | 'recruiting' | 'in-progress' | 'all'
   filters?: boolean
   emptyFallback?: ReactElement
+  excludeProjectIds?: ReadonlySet<string>
 }
 
-export default function ProjectsGrid({ type = 'all', filters = false, emptyFallback }: ProjectsGridProps) {
+export default function ProjectsGrid({ type = 'all', filters = false, emptyFallback, excludeProjectIds }: ProjectsGridProps) {
   const navigate = useNavigate()
 
-  const { tags, competencies, projectTypes, sort, isRelevanceSort, query, limit, page, reset } = useFilterStore()
+  const { tags, competencies, projectTypes, sort, isRelevanceSort, query, limit, page, setPage, reset } = useFilterStore()
   const {
     data: allProjectsData,
     isLoading: isAllLoading,
-    isError: isAllError
+    isError: isAllError,
+    refetch: refetchAll
   } = useProjects(
     {
       q: filters ? query : undefined,
@@ -46,10 +48,26 @@ export default function ProjectsGrid({ type = 'all', filters = false, emptyFallb
     },
     type !== 'liked'
   )
-  const { data: likedProjectsData, isLoading: isLikedLoading, isError: isLikedError } = useLikedProjects({}, type === 'liked')
+  const {
+    data: likedProjectsData,
+    isLoading: isLikedLoading,
+    isError: isLikedError,
+    refetch: refetchLiked
+  } = useLikedProjects({}, type === 'liked')
   const { projects, total } = type !== 'liked' ? allProjectsData || fallbackProjectsData : likedProjectsData || fallbackProjectsData
   const isLoading = type !== 'liked' ? isAllLoading : isLikedLoading
   const isError = type !== 'liked' ? isAllError : isLikedError
+  const refetch = type !== 'liked' ? refetchAll : refetchLiked
+
+  useEffect(() => {
+    if (filters && total > 0 && (page - 1) * limit >= total) {
+      setPage(Math.max(1, Math.ceil(total / limit)))
+    }
+  }, [filters, total, page, limit, setPage])
+
+  const visibleProjects = excludeProjectIds?.size
+    ? projects.filter(p => !excludeProjectIds.has(p.id))
+    : projects
 
   if (isLoading) {
     return (
@@ -65,7 +83,20 @@ export default function ProjectsGrid({ type = 'all', filters = false, emptyFallb
     return <NoRecruitingBlock/>
   }
 
-  if (isError) return <h2>Ошибка при загрузке проектов</h2>
+  if (isError) {
+    return (
+      <div className={styles.emptyContainer} role="alert">
+        <div className={styles.wrapper}>
+          <div>
+            <h3>Не удалось загрузить проекты</h3>
+            <button type="button" className={styles.clearButton} onClick={() => void refetch()}>
+              Повторить попытку
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   const hasActiveFilters =
     filters &&
@@ -74,7 +105,7 @@ export default function ProjectsGrid({ type = 'all', filters = false, emptyFallb
       competencies.size !== 0 ||
       Boolean(query?.trim()))
 
-  if (!total)
+  if (!total || visibleProjects.length === 0)
     return (
       emptyFallback ?? (
         <div className={styles.emptyContainer}>
@@ -83,7 +114,7 @@ export default function ProjectsGrid({ type = 'all', filters = false, emptyFallb
               <NoProjectsSVG/>
               <h3>Нет подходящих проектов</h3>
               {hasActiveFilters && (
-                <button className={styles.clearButton} onClick={reset}>
+                <button type="button" className={styles.clearButton} onClick={reset}>
                   Сбросить все фильтры
                 </button>
               )}
@@ -96,7 +127,7 @@ export default function ProjectsGrid({ type = 'all', filters = false, emptyFallb
 
   return (
     <div className={styles.body}>
-      {projects.map(project => {
+      {visibleProjects.map(project => {
         const { id, liked, tags, primaryTag, roles } = project
         const competencies = [...roles]
           .sort((a, b) => (isRelevanceSort ? (b.relevance ?? 0) - (a.relevance ?? 0) : 0))
@@ -118,6 +149,7 @@ export default function ProjectsGrid({ type = 'all', filters = false, emptyFallb
                 <LikeProjectButton
                   className={clsx(styles.like, liked && styles.visible)}
                   projectId={id}
+                  projectTitle={project.meta.title}
                   liked={liked}
                   onClick={e => e.stopPropagation()}
                 />

@@ -5,10 +5,11 @@ import { MyApplicationsSheet, ProjectActionPanel } from '@/widgets/project-actio
 import { FreeCompetencies } from '@/widgets/free-competencies';
 import { Drawer } from '@/shared/ui/drawer';
 import { isActiveApplication, myApplicationsParams, useApplications } from '@/entities/application';
-import { type ProjectCardData, typeProjectsLabel, useProjectTeam } from "@/entities/project";
+import { getProjectDates, type ProjectCardData, typeProjectsLabel, useProjectTeam } from "@/entities/project";
 import { getPublicProjectStatus } from "@/entities/project";
 import { usePlatformFinder } from "@/entities/platforms";
-import { useIsProfileFilled, useAuthStore, useUserById, UserRowSkeleton } from "@/entities/user";
+import { useIsProfileFilled, useAuthStore, useMe, useUserById, UserRowSkeleton } from "@/entities/user";
+import { useModalStore } from "@/shared/model";
 import { ProjectPublicStatusLabel } from "@/entities/project";
 import { FloatingPanel } from "@/shared/ui/floating-panel";
 import { ProjectInfo } from './project-info/ProjectInfo';
@@ -44,6 +45,8 @@ export const MobileLayoutProjectPage = ({ project }: ProjectPageProps) => {
   const [blockedBy, setBlockedBy] = useState<'guest' | 'profile' | null>(null);
   const [isApplicationsOpen, setApplicationsOpen] = useState(false);
   const navigate = useNavigate();
+  const openModal = useModalStore(state => state.openModal);
+  const { data: me } = useMe();
   const authStatus = useAuthStore(state => state.status);
   const { isProfileFilled } = useIsProfileFilled();
   const { data: applications } = useApplications(myApplicationsParams(project.id), authStatus === 'authenticated');
@@ -197,10 +200,17 @@ export const MobileLayoutProjectPage = ({ project }: ProjectPageProps) => {
         </div>
       </div>
 
-      <a className={styles.upButton} href="#top">
+      <button
+        type="button"
+        className={styles.upButton}
+        onClick={() => {
+          document.getElementById('top')?.scrollIntoView({ behavior: 'smooth' })
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }}
+      >
         <UpIcon />
         Наверх
-      </a>
+      </button>
 
       <ProjectActionPanel
         project={project}
@@ -208,9 +218,20 @@ export const MobileLayoutProjectPage = ({ project }: ProjectPageProps) => {
         onOpenCompetencies={() => setDrawerOpen(true)}
         onOpenApplications={() => setApplicationsOpen(true)}
         onBlocked={setBlockedBy}
-        // TODO: экрана баллов и формы отзыва ещё нет — бэк не готов
-        onShowPoints={() => { }}
-        onLeaveReview={() => { }}
+        onShowPoints={() => {
+          const myId = me ? Number(me.id) : null
+          const myRole = (myId !== null ? project.roles.find(r => r.placeUserIds?.includes(myId)) : undefined) ?? project.roles[0]
+          const deadline = getProjectDates(project.checkpoints?.checkpoints ?? []).closure
+          openModal('MY_PROJECT_HOURS', {
+            projectId: project.id,
+            title: project.meta.title,
+            competency: {
+              id: myRole?.roleTypeId ?? myRole?.roleId ?? '',
+              name: myRole?.meta.name ?? 'Участник',
+            },
+            deadline,
+          })
+        }}
         onShare={() => {
           if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
             void navigator.share({

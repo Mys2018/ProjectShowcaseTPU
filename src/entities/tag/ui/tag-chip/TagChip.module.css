@@ -5,6 +5,7 @@
   white-space: nowrap;
 
   padding: 7px 11px;
+  border: none;
 
   color: var(--color-gray-750);
   background-color: var(--color-gray-150);

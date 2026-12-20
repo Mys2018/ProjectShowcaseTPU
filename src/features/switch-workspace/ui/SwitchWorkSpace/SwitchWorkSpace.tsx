@@ -2,8 +2,9 @@ import { useState, useRef, useEffect } from 'react';
 import styles from './SwitchWorkSpace.module.css';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ROUTES } from '@/shared/config';
-import {useAuthStore} from "@/entities/user";
-import type {AuthStatus} from "@/entities/user";
+import { saveReturnTo } from '@/shared/lib';
+import { useAuthStore } from "@/entities/user";
+import type { AuthStatus } from "@/entities/user";
 
 export default function SwitchWorkSpace() {
   type Tab = 'projects' | 'mySpace' | null;
@@ -15,8 +16,8 @@ export default function SwitchWorkSpace() {
   const status = useAuthStore(state => state.status)
 
   const refs = {
-    projects: useRef<HTMLDivElement>(null),
-    mySpace: useRef<HTMLDivElement>(null),
+    projects: useRef<HTMLButtonElement>(null),
+    mySpace: useRef<HTMLButtonElement>(null),
   };
 
   const path = location.pathname;
@@ -55,52 +56,52 @@ export default function SwitchWorkSpace() {
 
 
   const square = (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <rect width="16" height="16" rx="4" />
     </svg>
   );
 
-  const handleClick = (active: Tab, routes: string, status: AuthStatus) => {
-    setActive(active)
-    if (status !== 'authenticated') {
+  const handleClick = (nextActive: Tab, route: string, authStatus: AuthStatus, requireAuth: boolean) => {
+    setActive(nextActive)
+    if (requireAuth && authStatus !== 'authenticated') {
+      saveReturnTo(route)
       navigate(ROUTES.LOGIN)
     } else {
-      navigate(routes)
+      navigate(route)
     }
   }
 
   return (
-    <nav className={styles.body}>
+    <nav className={styles.body} aria-label="Основная навигация">
       <div
           className={styles.selector}
           style={{ left: selectorStyle.left, width: selectorStyle.width, opacity: selectorStyle.opacity }}
       />
-      <div
+      <button
+        type="button"
         className={`${styles.button} ${styles.catalog} ${active === 'projects' ? styles.active : ''}`}
         ref={refs.projects}
-        onClick={
-          () => handleClick('projects', ROUTES.PROJECTS.BASE, status)
-        }
+        aria-current={active === 'projects' ? 'page' : undefined}
+        onClick={() => handleClick('projects', ROUTES.PROJECTS.RECRUITMENT, status, false)}
       >
         {square}Проекты
-      </div>
-      <div
+      </button>
+      <button
+        type="button"
         className={`${styles.button} ${styles.mySpace} ${active === 'mySpace' ? styles.active : ''}`}
         ref={refs.mySpace}
-        onClick={
-          () => handleClick('mySpace', ROUTES.MAIN, status)
-        }
+        aria-current={active === 'mySpace' ? 'page' : undefined}
+        onClick={() => handleClick('mySpace', ROUTES.MAIN, status, true)}
       >
         {square}Моя Платформа
-      </div>
-      <div
+      </button>
+      <button
+        type="button"
+        disabled
         className={`${styles.button} ${styles.research}`}
-        // className={`${styles.button} ${styles.research} ${active === 'research' ? styles.active : ''}`}
-        // ref={refs.research}
-        // onClick={() => setActive('research')}
       >
         {square}Исследования
-      </div>
+      </button>
     </nav>
   );
 }

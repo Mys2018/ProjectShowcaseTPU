@@ -51,3 +51,20 @@
   font: var(--body-text-platform);
   color: var(--color-gray-500)
 }
+
+.errorState {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.retryButton {
+  font: var(--inter-12-500, 500 12px/1.2 Inter, sans-serif);
+  color: var(--color-brand-violet);
+  background: transparent;
+  border: 1px solid var(--color-brand-violet);
+  border-radius: 999px;
+  padding: 4px 10px;
+  cursor: pointer;
+}

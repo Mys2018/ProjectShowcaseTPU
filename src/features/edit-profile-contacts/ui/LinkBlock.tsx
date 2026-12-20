@@ -42,7 +42,7 @@ export const LinkBlock = ({ linksObj }: LinkBlockProps) => {
 
   const { openModal, closeModal } = useModalStore();
 
-  const { mutate: updateProfileMeta } = useUpdateProfileMeta();
+  const { mutateAsync: updateProfileMeta } = useUpdateProfileMeta();
 
   const links: Array<{ type: MessengerType; link?: string }> = [
     {
@@ -63,17 +63,17 @@ export const LinkBlock = ({ linksObj }: LinkBlockProps) => {
     openModal('LINK_UPDATE', {
       firstValue: value,
       typeLink: getLabel(type),
-      onSubmit: (newValue: string) => {
-        updateProfileMeta({
+      onSubmit: async (newValue: string) => {
+        await updateProfileMeta({
           messengers: {
-            [type]: newValue
+            [type]: newValue.trim() ? newValue : null
           }
         })
       },
-      onDelete: () => {
-        updateProfileMeta({
+      onDelete: async () => {
+        await updateProfileMeta({
           messengers: {
-            [type]: ""
+            [type]: null
           }
         })
       },

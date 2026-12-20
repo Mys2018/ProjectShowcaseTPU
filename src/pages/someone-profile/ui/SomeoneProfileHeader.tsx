@@ -45,7 +45,7 @@ export function SomeoneProfileHeader({user, links, highlight }: SomeoneProfileHe
 
       <div className={styles.mobileHeader}>
         <p className={styles.titleMobile}>
-          Профиль студента
+          Профиль
         </p>
 
         {/*<button className={styles.seeMobile} onClick={onClickSee}>*/}

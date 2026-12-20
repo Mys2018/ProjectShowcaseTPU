@@ -6,12 +6,14 @@ import {
 
 import type { AxiosError } from "axios";
 import { pkceService } from "../lib/pkce";
+import { clearPrivateQueries } from "../lib/clearPrivateQueries";
 import { recordAuthSuccess, rejectAuthQueue, resetRefreshDeadCoolOff } from "@/shared/api";
 
 import {
   login,
   logout,
   useAuthStore,
+  usePreferencesStore,
   type OAuthExchangeParams,
 } from "@/entities/user";
 
@@ -47,13 +49,26 @@ export const useLogout = (): UseMutationResult<void, AxiosError, void> => {
   const setStatus = useAuthStore((state) => state.setStatus);
   const setLoggedOut = useAuthStore((state) => state.setLoggedOut);
 
+  const clearSessionState = () => {
+    clearPrivateQueries(queryClient);
+    usePreferencesStore.getState().reset();
+    rejectAuthQueue();
+    setLoggedOut(true);
+    setStatus("unauthenticated");
+    try {
+      localStorage.setItem("auth:logout_ts", String(Date.now()));
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
   return useMutation({
     mutationFn: logout,
-    onSuccess: () => {
-      queryClient.clear();
-      rejectAuthQueue();
-      setLoggedOut(true);
-      setStatus("unauthenticated");
+    onMutate: () => {
+      clearSessionState();
+    },
+    onSettled: () => {
+      clearSessionState();
     },
   });
 };

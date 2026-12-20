@@ -31,6 +31,7 @@ export const mapDraftToProjectCardData = (
     },
     ownerId: 0,
     status: 'Pending',
+    isPromoted: false,
     partner: {
       id: draftValues.partnerId || '',
       name: draftValues.extraFieldsForAll?.partnerName || '',

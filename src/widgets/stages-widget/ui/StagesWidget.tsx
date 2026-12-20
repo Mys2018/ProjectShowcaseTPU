@@ -7,7 +7,7 @@ import { getStageCards, type StagesData } from '../model/getStageCards'
 import { ChevronRightIcon, FeedbackIcon, FolderIcon, LikeIcon } from '@/shared/ui/icons'
 import { assertNever } from '@/shared/lib'
 import { ROUTES } from '@/shared/config'
-import { usePreferencesStore } from '@/entities/user'
+import { isManagerRole, usePreferencesStore } from '@/entities/user'
 import {
   useParticipatingProjects,
   useLikedProjects,
@@ -91,7 +91,7 @@ export const StagesWidget = () => {
   const { preferredRoleType: roleType } = usePreferencesStore()
 
   const isStudent = roleType === 'Student'
-  const isCurator = roleType === 'Curator'
+  const isCurator = isManagerRole(roleType)
   const isModerator = roleType === 'Moderator'
 
   const { data: participatingData, isLoading: isParticipatingLoading } = useParticipatingProjects(

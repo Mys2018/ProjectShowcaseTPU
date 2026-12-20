@@ -11,7 +11,7 @@ interface ApplicationStatusBadgeProps {
 export function ApplicationStatusBadge({ status, className }: ApplicationStatusBadgeProps) {
   switch (status) {
     case 'approved':
-      return <p className={clsx(styles.label, styles.approved, className)}>Заявка отклонена</p>
+      return <p className={clsx(styles.label, styles.approved, className)}>Заявка одобрена</p>
     case 'rejected':
       return <p className={clsx(styles.label, styles.rejected, className)}>Заявка отклонена</p>
     case 'closed':

@@ -14,9 +14,14 @@ export const StudentWidget = () => {
   const navigate = useNavigate()
 
   // NotImplemented (и прочие терминальные) не показываем и не считаем «активными».
+  const allParticipating = useMemo(() => projects?.projects ?? [], [projects])
   const activeProjects = useMemo(
-    () => (projects?.projects ?? []).filter(isActiveParticipatingProject),
-    [projects]
+    () => allParticipating.filter(isActiveParticipatingProject),
+    [allParticipating]
+  )
+  const participatingIds = useMemo(
+    () => new Set(allParticipating.map(p => p.id)),
+    [allParticipating]
   )
 
   return (
@@ -45,6 +50,16 @@ export const StudentWidget = () => {
               ))
             }
           </div>
+        ) : allParticipating.length > 0 ? (
+          <div className={styles.bigBlock}>
+            <div className={styles.headerRow}>
+              <h3 className={styles.title}>Активных проектов сейчас нет</h3>
+            </div>
+            <GreyFilledButton
+              buttonText={'Перейти к истории проектов'}
+              onClick={() => void navigate(ROUTES.ACTIVITY.MY_PROJECTS)}
+            />
+          </div>
         ) : null
       }
 
@@ -57,6 +72,7 @@ export const StudentWidget = () => {
         <div className={styles.projectsContainer}>
           <ProjectsGrid
             type={'recruiting'}
+            excludeProjectIds={participatingIds}
           />
           <GreyFilledButton
             buttonText={'Смотреть все проекты'}

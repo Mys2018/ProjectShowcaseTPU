@@ -84,6 +84,18 @@
   font: var(--inter-11-600);
 }
 
+.deleteButton {
+  color: var(--color-red, #e53e3e);
+  font: var(--inter-11-600);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.deleteButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .saveButton {
   padding: 8px 12px 9px 12px;
   background-color: var(--color-brand-green);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { getAvatarRoleInfo } from './getAvatarRoleInfo'
 import { mapUserBaseDto, mapUserDto } from './mappers'
-import { getHighestRole, getSwitchableRoles } from './roles'
+import { canCreateProjects, getHighestRole, getSwitchableRoles, isManagerRole } from './roles'
 import type { UserCard, UserDto, UserRole } from '../model/types'
 
 const card: UserCard = {
@@ -80,7 +80,17 @@ describe('user roles', () => {
 
   it('orders switchable roles by weight and leaves the input intact', () => {
     expect(getSwitchableRoles(roles).map(role => role.type)).toEqual(['Student', 'Curator'])
+    expect(getSwitchableRoles([...roles, { type: 'Mentor', weight: 3 }]).map(role => role.type)).toEqual(['Student', 'Curator', 'Mentor'])
     expect(roles.map(role => role.type)).toEqual(['Admin', 'Curator', 'Student'])
+  })
+
+  it('recognizes manager roles and project creation capability', () => {
+    expect(isManagerRole('Curator')).toBe(true)
+    expect(isManagerRole('Mentor')).toBe(true)
+    expect(isManagerRole('Student')).toBe(false)
+    expect(canCreateProjects({ capabilities: ['CanCreateProjects'] })).toBe(true)
+    expect(canCreateProjects({ capabilities: [] })).toBe(false)
+    expect(canCreateProjects(null)).toBe(false)
   })
 
   it('prioritizes avatar badges across compact and full user payloads', () => {

@@ -41,6 +41,12 @@
     border-radius: 20px;
     flex-shrink: 0;
   }
+
+  & .pagination {
+    display: flex;
+    justify-content: center;
+    padding-top: 8px;
+  }
 }
 
 .content {

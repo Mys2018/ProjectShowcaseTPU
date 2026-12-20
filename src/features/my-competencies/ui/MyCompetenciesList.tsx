@@ -38,7 +38,12 @@ export function MyCompetenciesList({ savedSkills, readonly = false, onEditStateC
 
   const { openModal, closeModal } = useModalStore();
   const { mutate: updateProfile, isPending } = useUpdateProfileMeta();
-  const { data: globalSkillsData } = useSkills();
+  const {
+    data: globalSkillsData,
+    isLoading: isSkillsLoading,
+    isError: isSkillsError,
+    refetch: refetchSkills,
+  } = useSkills();
   const [showSaveError, setShowSaveError] = useState(false);
 
   const handleStartEditing = () => {
@@ -77,14 +82,18 @@ export function MyCompetenciesList({ savedSkills, readonly = false, onEditStateC
   useEffect(() => {
     if (globalSkillsData) {
       setGlobalSkills(globalSkillsData);
+      if (popoverOpenFor) {
+        getSkillsForCompetence(popoverOpenFor);
+      }
     }
-  }, [globalSkillsData, setGlobalSkills]);
+  }, [globalSkillsData, setGlobalSkills, popoverOpenFor, getSkillsForCompetence]);
 
   useEffect(() => {
     setShowSaveError(false);
   }, [draftData]);
 
   useEffect(() => {
+    if (isEditing) return;
     if (savedSkills && Array.isArray(savedSkills)) {
       setInitialData(savedSkills.map(c => ({
         ...c,
@@ -95,7 +104,7 @@ export function MyCompetenciesList({ savedSkills, readonly = false, onEditStateC
         }))
       })));
     }
-  }, [savedSkills, setInitialData]);
+  }, [savedSkills, isEditing, setInitialData]);
 
   const handleSave = () => {
     if (hasEmptyCompetencies) {
@@ -119,7 +128,18 @@ export function MyCompetenciesList({ savedSkills, readonly = false, onEditStateC
     );
   };
 
-  const hasEmptyCompetencies = draftData.some(comp => comp.skills.length === 0);
+  const getTotalSkillsForCompetency = (roleTypeId: string): number | undefined => {
+    if (!globalSkillsData) return undefined;
+    return globalSkillsData.filter(s => s.roleTypeId === roleTypeId).length;
+  };
+
+  const emptyCompetencies = draftData.filter(comp => {
+    if (comp.skills.length > 0) return false;
+    const total = getTotalSkillsForCompetency(comp.roleTypeId);
+    return total === undefined || total > 0;
+  });
+
+  const hasEmptyCompetencies = emptyCompetencies.length > 0;
 
   return (
     <div className={styles.mainContainer}>
@@ -163,6 +183,10 @@ export function MyCompetenciesList({ savedSkills, readonly = false, onEditStateC
                   getSkillsForCompetence={getSkillsForCompetence}
                   currentFullSkills={currentFullSkills}
                   isLastCompetency={draftData.length === 1}
+                  isSkillsLoading={isSkillsLoading}
+                  isSkillsError={isSkillsError}
+                  onRetrySkills={() => void refetchSkills()}
+                  totalForCompetency={getTotalSkillsForCompetency(competency.roleTypeId)}
                 />
               </div>
             ))}
@@ -186,7 +210,11 @@ export function MyCompetenciesList({ savedSkills, readonly = false, onEditStateC
             handleCancel={handleCancelEditing}
             handleSubmit={handleSave}
             disabled={!hasChanges || isPending}
-            customError={showSaveError && hasEmptyCompetencies ? "Выберите хотя бы по 1 навыку в каждой компетенции" : undefined}
+            customError={
+              showSaveError && hasEmptyCompetencies
+                ? `Выберите хотя бы по 1 навыку для: ${emptyCompetencies.map(c => c.roleTypeName).join(', ')}`
+                : undefined
+            }
           />
         </div>
       )}

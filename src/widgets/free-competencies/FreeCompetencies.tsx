@@ -148,14 +148,15 @@ export const FreeCompetencies = ({ roles, project }: FreeCompetenciesProps) => {
     .filter(isActiveParticipatingProject)
     .some((p) => !project?.id || String(p.id) !== String(project.id))
 
-  const isAcceptedInCurrentProject = myOccupiedRoleIds.length > 0
+  const isOwner = myUserId !== null && project?.ownerId === myUserId
+  const isAcceptedInCurrentProject = !isOwner && myOccupiedRoleIds.length > 0
 
   // Блокировка новых откликов из-за чужого активного проекта (не текущего).
   // Участие в текущем проекте не показываем как «уже есть активный» — там свои UX-состояния.
   const isBlockedByActiveProject = isAcceptedInOtherActiveProject
 
   const isAcceptedInAnyProject =
-    isAcceptedInOtherActiveProject || isAcceptedInCurrentProject
+    isOwner || isAcceptedInOtherActiveProject || isAcceptedInCurrentProject
 
   // Компетенции, которые отмечаются галочкой (занятые + отправленные на рассмотрение + выбранные)
   const displaySelected = useMemo(() => {
@@ -392,12 +393,22 @@ export const FreeCompetencies = ({ roles, project }: FreeCompetenciesProps) => {
       {(
         canApply ||
         isAppliedToProject ||
+        isOwner ||
+        isAcceptedInCurrentProject ||
         !isCourseEligible ||
         isBlockedByActiveProject ||
         isGlobalLimitReached
       ) && (
         <div className={styles.footer}>
-          {isAppliedToProject ? (
+          {isOwner ? (
+            <div className={styles.courseRestricted}>
+              Вы руководитель этого проекта
+            </div>
+          ) : isAcceptedInCurrentProject ? (
+            <div className={styles.courseRestricted}>
+              Вы уже в команде этого проекта
+            </div>
+          ) : isAppliedToProject ? (
             <FeedBackButton
               isActiveFeedBack={true}
               toggleFeedBack={() => void toggleFeedBack()}

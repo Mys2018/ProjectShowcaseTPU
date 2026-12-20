@@ -47,6 +47,8 @@ describe('project recruitment', () => {
     expect(isActiveParticipatingProject({ status: 'RecruitmentCompleted' })).toBe(true)
     expect(isActiveParticipatingProject({ status: 'NotImplemented' })).toBe(false)
     expect(isActiveParticipatingProject({ status: 'Completed' })).toBe(false)
+    expect(isActiveParticipatingProject({ status: 'Archived' })).toBe(false)
+    expect(isActiveParticipatingProject({ status: 'Rejected' })).toBe(false)
   })
 })
 

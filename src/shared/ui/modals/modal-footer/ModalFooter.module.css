@@ -1,9 +1,10 @@
 .footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  gap: 16px;
+  gap: 10px 16px;
 }
 
 .errorText {
@@ -13,8 +14,9 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 10px 16px;
   margin-left: auto;
 }
 

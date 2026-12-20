@@ -59,16 +59,22 @@ describe('platform activity cards', () => {
     ])
   })
 
-  it('uses current capacity for curator projects and counts only pending responses', () => {
+  it('uses current capacity for curator and mentor projects and counts only pending responses', () => {
     const managedProjectsList = [project('RecruitmentCompleted', true), project('RecruitmentCompleted'), project('Pending')]
+    const expected = [
+      { type: 'curator-projects', count: 3, snippet: '1 в наборе, 1 в работе' },
+      { type: 'curator-requests', count: 1, snippet: 'ждут рассмотрения' },
+    ]
     expect(getStageCards('Curator', {
       managedProjectsList,
       managedData: { total: 4, projects: [...managedProjectsList, project('Archived')] },
       applicationQueries: [{ data: { applications: [pending, { ...pending, status: 'closed' }] } }, {}],
-    })).toEqual([
-      { type: 'curator-projects', count: 3, snippet: '1 в наборе, 1 в работе' },
-      { type: 'curator-requests', count: 1, snippet: 'ждут рассмотрения' },
-    ])
+    })).toEqual(expected)
+    expect(getStageCards('Mentor', {
+      managedProjectsList,
+      managedData: { total: 4, projects: [...managedProjectsList, project('Archived')] },
+      applicationQueries: [{ data: { applications: [pending, { ...pending, status: 'closed' }] } }, {}],
+    })).toEqual(expected)
   })
 
   it('uses the server total for pending moderation', () => {

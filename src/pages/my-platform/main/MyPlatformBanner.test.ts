@@ -22,7 +22,9 @@ describe('MyPlatformBanner helpers', () => {
 
     const status = getBannerStatus(checkpoints)
     expect(status).toBe('recruiting')
-    expect(getBannerInfo(status, checkpoints).title).toBe('Набор на проекты открыт!')
+    const info = getBannerInfo(status, checkpoints)
+    expect(info.title).toBe('Набор на проекты открыт!')
+    expect(info.description).toContain('сроки отдельных проектов могут отличаться')
   })
 
   it('returns in-progress between first and last checkpoint deadlines', () => {

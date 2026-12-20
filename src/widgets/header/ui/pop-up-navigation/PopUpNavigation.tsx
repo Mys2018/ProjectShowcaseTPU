@@ -47,6 +47,7 @@ const getRoleSection = (roleType: UserSwitchableRole['type']): RoleSection => {
         ]
       }
     case 'Curator':
+    case 'Mentor':
       return {
         id: 'project-management',
         title: 'Управление проектами',
@@ -118,13 +119,21 @@ export function PopUpNavigation() {
         <UserRowSkeleton className={styles.header} />
       )}
       <div className={styles.body} data-chrome-ignore='true'>
-        {switchableRoles.map(role => {
-          const section = getRoleSection(role.type)
-          return (
-            <div key={section.id} className={styles.section}>
-              <div className={clsx(styles.head, styles[role.type], isExtended && styles.extended)}>
-                <p className={styles.title}>{section.title}</p>
-              </div>
+        {switchableRoles
+          .reduce<{ role: UserSwitchableRole; section: RoleSection }[]>((acc, role) => {
+            const section = getRoleSection(role.type)
+            if (!acc.some(item => item.section.id === section.id)) {
+              acc.push({ role, section })
+            }
+            return acc
+          }, [])
+          .map(({ role, section }) => {
+            const roleClass = role.type === 'Mentor' ? 'Curator' : role.type
+            return (
+              <div key={section.id} className={styles.section}>
+                <div className={clsx(styles.head, styles[roleClass], isExtended && styles.extended)}>
+                  <p className={styles.title}>{section.title}</p>
+                </div>
               {section.subSections.map(subSection => {
                 const notification = subSection.notification
                 let count = notification?.count
@@ -142,9 +151,9 @@ export function PopUpNavigation() {
                   </NavLink>
                 )
               })}
-            </div>
-          )
-        })}
+              </div>
+            )
+          })}
 
         <div className={styles.section}>
           <div className={clsx(styles.head, styles['Default'])}>

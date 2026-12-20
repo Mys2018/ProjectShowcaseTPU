@@ -1,5 +1,7 @@
 .mainInfo {
   width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -10,7 +12,7 @@
 
 .infoGrid {
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   grid-template-rows: 1fr min-content;
   gap: 10px;
 }
@@ -154,11 +156,15 @@
   background-color: var(--color-gray-100);
   border-radius: 12px;
   width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .emailContainer p {
   font: var(--inter-14-500);
-  color: var(--color-gray-900)
+  color: var(--color-gray-900);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 
@@ -196,25 +202,35 @@
 
   .mainInfo {
     width: 100%;
-    padding: 20px;
+    padding: 16px;
   }
   .infoGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .header {
+    flex-wrap: wrap;
+    gap: 12px;
   }
 
   .mainInfoContainer {
     grid-column: 1;
     grid-row: 1;
+    flex-wrap: wrap;
+    min-width: 0;
   }
 
   .secondInfoContainer {
     grid-column: 1;
     grid-row: 2;
+    min-width: 0;
+    padding: 16px;
   }
 
   .editBody {
     grid-column: 1;
     grid-row: 3;
+    min-width: 0;
   }
 
 }

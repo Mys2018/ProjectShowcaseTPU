@@ -11,6 +11,7 @@ export const MyPlatformProjectsWidgets = () => {
     case 'Student':
       return <StudentWidget/>
     case 'Curator':
+    case 'Mentor':
       return <CuratorWidget/>
     case 'Moderator':
     case null:

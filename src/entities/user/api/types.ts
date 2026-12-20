@@ -1,4 +1,4 @@
-import type { Messengers, UserBaseDto, UserDto } from "../model/types.ts";
+import type { UserBaseDto, UserDto } from "../model/types.ts";
 
 export interface OAuthExchangeParams {
   code: string;
@@ -17,8 +17,12 @@ export interface RoleTypeDto {
 export interface UpdateProfileMetaRequest {
   bio?: string;
   interests?: string;
-  messengers?: Messengers;
-  portfolioLink?: string;
+  messengers?: {
+    element?: string | null;
+    telegram?: string | null;
+    vk?: string | null;
+  };
+  portfolioLink?: string | null;
   skills?: {
     roleTypeId: string;
     skillIds: string[];

@@ -4,7 +4,6 @@ import { CancelApplicationButton } from '@/features/cancel-application'
 import { PartnerRow } from '@/entities/partner'
 import {
   getMemberRoleName,
-  getPublicProjectStatus,
   ProjectCardHorizontal,
   ProjectCardTeam,
   useProjectDetails,
@@ -14,7 +13,6 @@ import { getSortedTags, TagBadgeList } from '@/entities/tag'
 import { useUserById, TeamUserCard, Avatar, getAvatarRoleInfo, useMe } from '@/entities/user'
 import { ApplicationStatusBadge, type Application } from '@/entities/application'
 import { CompetencyRow, isPseudoRole, useCompetencies } from '@/entities/competency'
-import { ClockIcon } from '@/shared/ui/icons'
 import { ImageSkeleton, ProjectSkeleton, TextSkeleton } from '@/shared/ui/skeleton'
 import { mapDateToLocalString } from '@/shared/lib/date'
 import { ROUTES } from '@/shared/config'
@@ -57,17 +55,9 @@ export function StudentApplicationProjectCard({ application, className }: Studen
 
   const roleName = isPseudoRole(rawRoleName) ? '' : rawRoleName
 
-  const isRecruiting = project.status === 'Recruiting' && getPublicProjectStatus(project) === 'Recruiting'
-
-  const statusBadge =
-    isRecruiting && application.status === 'pending' ? (
-      <div className={clsx(styles.statusBadge, !isExtended && styles.topRight)}>
-        <ClockIcon />
-        <p>Ожидает окончания набора</p>
-      </div>
-    ) : (
-      <ApplicationStatusBadge className={clsx(!isExtended && styles.topRight)} status={application.status} />
-    )
+  const statusBadge = (
+    <ApplicationStatusBadge className={clsx(!isExtended && styles.topRight)} status={application.status} />
+  )
 
   return (
     <ProjectCardHorizontal

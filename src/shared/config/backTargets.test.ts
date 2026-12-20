@@ -9,7 +9,7 @@ describe('backLabel', () => {
     [ROUTES.PROJECTS.RECRUITMENT, 'Проекты в наборе'],
     [buildRoute.project('42'), 'Проект'],
     [ROUTES.PROFILE.BASE, 'Мой профиль'],
-    [buildRoute.profileById('42'), 'Профиль студента'],
+    [buildRoute.profileById('42'), 'Профиль'],
     [ROUTES.NOTIFICATION.BASE, 'Уведомления']
   ])('returns the label for %s', (url, label) => {
     expect(backLabel(url)).toBe(label)

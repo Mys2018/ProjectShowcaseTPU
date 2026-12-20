@@ -1,14 +1,14 @@
 import type { ReactElement, ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import styles from './MyPlatformPage.module.css'
-import { usePreferencesStore } from '@/entities/user'
+import { canCreateProjects, useMe, usePreferencesStore } from '@/entities/user'
 import { useCurrentCheckpoints, getDaysUntilCheckpoint, isCheckpointPassed, type Checkpoint } from '@/entities/checkpoint'
 import { assertNever } from '@/shared/lib'
 import { Banner } from '@/shared/ui/banner'
 import { Callout } from '@/shared/ui/callout'
 import { FilledButton } from '@/shared/ui/elements/buttons'
 import { ROUTES } from '@/shared/config'
-import { formatDaysLeft } from '@/shared/lib/date'
+import { formatDaysLeft, mapDateToLocalString } from '@/shared/lib/date'
 
 export const getBannerStatus = (checkpoints: Checkpoint[] | undefined): 'recruiting' | 'in-progress' | 'ended' => {
   if (!checkpoints || checkpoints.length === 0) return 'in-progress'
@@ -30,16 +30,18 @@ export const getBannerInfo = (
   }
 
   switch (status) {
-    case 'recruiting':
+    case 'recruiting': {
+      const seasonDeadline = mapDateToLocalString(checkpoints[0].deadline)
       return {
         title: 'Набор на проекты открыт!',
-        description: 'Выбирай проекты, подавай отклики и прокачивай навыки',
+        description: `Общий набор сезона до ${seasonDeadline} — сроки отдельных проектов могут отличаться`,
         badgeText: (
           <>
-            <span className={styles.light}>Осталось</span> {formatDaysLeft(getDaysUntilCheckpoint(checkpoints[0]) ?? 0)}
+            <span className={styles.light}>До конца набора</span> {seasonDeadline}
           </>
         )
       }
+    }
     case 'ended':
       return {
         title: 'Сезон закончился',
@@ -63,18 +65,25 @@ export const getBannerInfo = (
 
 export function MyPlatformBanner({ children }: { children?: ReactElement }) {
   const navigate = useNavigate()
+  const { data: me } = useMe()
   const preferredRoleType = usePreferencesStore(s => s.preferredRoleType)
   const { data: currentCheckpoint } = useCurrentCheckpoints()
   const checkpoints = currentCheckpoint?.checkpoints
+  const bannerStatus = getBannerStatus(checkpoints)
+  const hasCreatePermission = canCreateProjects(me)
 
   switch (preferredRoleType) {
     case 'Student':
       return (
         <Banner
           className={styles.banner}
-          {...getBannerInfo(getBannerStatus(checkpoints), checkpoints)}
+          {...getBannerInfo(bannerStatus, checkpoints)}
           mainSlot={
-            <FilledButton className={styles.button} textButton='Выбрать проекты' onClick={() => void navigate(ROUTES.PROJECTS.BASE)} />
+            bannerStatus === 'recruiting' ? (
+              <FilledButton className={styles.button} textButton='Выбрать проекты' onClick={() => void navigate(ROUTES.PROJECTS.RECRUITMENT)} />
+            ) : bannerStatus === 'in-progress' ? (
+              <FilledButton className={styles.button} textButton='Проекты в работе' onClick={() => void navigate(ROUTES.PROJECTS.IN_PROGRESS)} />
+            ) : undefined
           }
           role={'Student'}
         >
@@ -82,17 +91,24 @@ export function MyPlatformBanner({ children }: { children?: ReactElement }) {
         </Banner>
       )
     case 'Curator':
+    case 'Mentor':
       return (
         <Banner
           className={styles.banner}
           title='Создавайте проекты и ведите команды'
-          description='Создавайте кейсы и привлекайте мотивированных студентов ТПУ'
+          description={
+            hasCreatePermission
+              ? 'Создавайте кейсы и привлекайте мотивированных студентов ТПУ'
+              : 'У вас есть доступ к управлению командами. Для создания новых проектов обратитесь к администратору.'
+          }
           mainSlot={
-            <FilledButton
-              className={styles.button}
-              textButton='Создать новый проект'
-              onClick={() => void navigate(ROUTES.PROJECTS.CREATE)}
-            />
+            hasCreatePermission ? (
+              <FilledButton
+                className={styles.button}
+                textButton='Создать новый проект'
+                onClick={() => void navigate(ROUTES.PROJECTS.CREATE)}
+              />
+            ) : undefined
           }
           role={'Curator'}
         >

@@ -181,6 +181,20 @@
   color: white;
 }
 
+.statusBanner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-gray-200, #E1E3E6);
+  background: var(--color-gray-50);
+}
+
+.noticeText {
+  font: var(--OS-14-500);
+  color: var(--color-brand-green);
+}
+
 .errorText {
   font: var(--OS-14-500);
   color: var(--color-red, #e53e3e);

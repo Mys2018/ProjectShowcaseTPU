@@ -10,9 +10,12 @@ type ProjectInfo = {
   competencyId: string
 }
 
+export type ArchiveGradeFilter = number | 'other'
+
 type FilteredProjects = {
   activeProjects: ProjectInfo[]
   archivedProjects: ProjectInfo[]
+  hasUndatedArchived: boolean
 }
 
 const findCompetenceId = (project: ProjectCardData, studentId: string): string => {
@@ -29,28 +32,45 @@ const getProjectGrade = (studyStartYear: number, openingDate: Date): number => {
   return openingDate.getFullYear() - studyStartYear + (isAutumnHalf ? 1 : 0)
 }
 
-export const getFilteredProjects = (projects: ProjectCardData[], student: Pick<User, 'id' | 'grade'>, grade: number): FilteredProjects => {
+export const getFilteredProjects = (
+  projects: ProjectCardData[],
+  student: Pick<User, 'id' | 'grade'>,
+  grade: ArchiveGradeFilter,
+  maxGrade?: number
+): FilteredProjects => {
   const activeProjects: ProjectInfo[] = []
   const archivedProjects: ProjectInfo[] = []
+  let hasUndatedArchived = false
 
   const now = new Date()
   const isAutumnHalf = now.getMonth() > 6
   const studyStartYear = student.grade ? now.getFullYear() - student.grade + (isAutumnHalf ? 1 : 2) : null
+  const upperGrade = maxGrade ?? student.grade ?? 6
 
   projects.forEach(project => {
     // NotImplemented / Completed / Archived / Rejected — не активные.
     if (isActiveParticipatingProject(project)) {
       const competencyId = findCompetenceId(project, student.id)
       activeProjects.push({ project, competencyId })
-    } else if (studyStartYear) {
-      const { opening } = getProjectDates(project.checkpoints.checkpoints)
-      const projectGrade = opening && getProjectGrade(studyStartYear, opening)
-      if (projectGrade && grade === projectGrade) {
-        const competencyId = findCompetenceId(project, student.id)
-        archivedProjects.push({ project, competencyId })
+      return
+    }
+
+    const { opening } = getProjectDates(project.checkpoints.checkpoints)
+    const projectGrade = studyStartYear && opening ? getProjectGrade(studyStartYear, opening) : null
+    const hasValidGrade = projectGrade !== null && projectGrade >= 1 && projectGrade <= upperGrade
+
+    if (!hasValidGrade) {
+      hasUndatedArchived = true
+      if (grade === 'other') {
+        archivedProjects.push({ project, competencyId: findCompetenceId(project, student.id) })
       }
+      return
+    }
+
+    if (grade === projectGrade) {
+      archivedProjects.push({ project, competencyId: findCompetenceId(project, student.id) })
     }
   })
 
-  return { activeProjects, archivedProjects }
+  return { activeProjects, archivedProjects, hasUndatedArchived }
 }

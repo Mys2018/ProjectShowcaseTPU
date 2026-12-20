@@ -61,6 +61,7 @@ const getStagesData = (roleType: UserSwitchableRole['type'], counts: StagesCount
         }
       ]
     case 'Curator':
+    case 'Mentor':
       return [
         {
           type: 'curator-projects',

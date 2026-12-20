@@ -1,9 +1,8 @@
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useToggleLikeProject } from '@/features/like-project'
 import { isActiveApplication, myApplicationsParams, useApplications } from '@/entities/application'
 import {
   getPublicProjectStatus,
-  hasFreePlaces,
   isProjectCourseEligible,
   getCourseRestrictionText,
   ProjectPublicStatusLabel,
@@ -18,44 +17,30 @@ import { ROUTES } from '@/shared/config'
 
 interface ProjectActionPanelProps {
   project: ProjectCardData
-  /** Открыть шторку выбора компетенции — податься ещё на одну роль. */
+  /** Открыть шторку выбора компетенции. */
   onOpenCompetencies: () => void
-  /** Открыть шторку со своими заявками. Её содержимое делают отдельно. */
+  /** Открыть шторку со своими заявками. */
   onOpenApplications: () => void
   /** Гость или незаполненный профиль: вместо шторки показываем подсказку. */
   onBlocked: (reason: 'guest' | 'profile') => void
   onShowPoints: () => void
-  onLeaveReview: () => void
+  onLeaveReview?: () => void
   onShare: () => void
   /** Профиль заполнен — иначе откликнуться нельзя. */
   isProfileFilled: boolean
 }
 
-/**
- * Сколько компетенций одного проекта можно занять одновременно — столько же,
- * сколько разрешает выбрать шторка отклика (MAX_SELECTIONS в FreeCompetencies).
- */
-const MAX_ROLES_PER_PROJECT = 2
-
-/**
- * Центр панели — одна цепочка приоритетов, первое совпадение выигрывает.
- *
- * Порядок не случаен. Сначала идут фазы проекта: если проект завершён или
- * отклонён, никакие мои заявки уже ничего не значат. Дальше личные состояния,
- * и внутри них нерассмотренная заявка бьёт участие — пока хоть одна висит
- * без ответа, человеку важнее «чем закончилось», чем «я уже в команде».
- */
 export function ProjectActionPanel({
   project,
   onOpenCompetencies,
   onOpenApplications,
   onBlocked,
   onShowPoints,
-  onLeaveReview,
   onShare,
   isProfileFilled
 }: ProjectActionPanelProps) {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const { panelTransform, panelAnimate, panelHidden } = useMobileChrome(true, pathname)
 
   const { mutate: toggleLike } = useToggleLikeProject(project.liked)
@@ -74,28 +59,16 @@ export function ProjectActionPanel({
   const myActive = (applications?.applications ?? []).filter(isActiveApplication)
   const hasPending = myActive.some(a => a.status === 'pending')
 
-  const isMember = !!me && (
-    project.roles.some(role => role.placeUserIds?.includes(Number(me.id))) ||
-    myActive.some(a => a.status === 'approved') ||
-    project.ownerId === Number(me.id)
+  const isOwner = Boolean(me && project.ownerId === Number(me.id))
+  const isTeamMember = Boolean(
+    me &&
+      (project.roles.some(role => role.placeUserIds?.includes(Number(me.id))) ||
+        myActive.some(a => a.status === 'approved'))
   )
 
-  // Запрашиваем только когда ответ может на что-то повлиять: гостю и на завершённом
-  // проекте эти состояния всё равно не покажутся.
-  const crossProjectMatters = !isGuest && isRecruitmentPhase
-  const isInOtherProject = useIsInOtherProject(project.id, crossProjectMatters && !isMember)
-  const limitReached = useProjectLimitReached(project.id, crossProjectMatters && !isMember)
-
-  // Свободное место — то, которое ещё никем не занято; подавался я на него или нет,
-  // значения не имеет (решение дизайнера).
-  const myOccupiedRoleCount = me ? project.roles.filter(role => role.placeUserIds?.includes(Number(me.id))).length : 0
-  const myApprovedCount = myActive.filter(a => a.status === 'approved').length
-  const myTotalOccupied = Math.max(myOccupiedRoleCount, myApprovedCount)
-  const canTakeMore = hasFreePlaces(project) && (myTotalOccupied + (hasPending ? 1 : 0)) < MAX_ROLES_PER_PROJECT
-
-  // TODO: отзывов нет в API. Пока читаем флаг из ответа проекта, чтобы состояние
-  // можно было проверить на моках; когда появится эндпоинт — заменить на запрос.
-  const hasReview = (project as { hasMyReview?: boolean }).hasMyReview === true
+  const crossProjectMatters = !isGuest && isRecruitmentPhase && !isOwner
+  const isInOtherProject = useIsInOtherProject(project.id, crossProjectMatters && !isTeamMember)
+  const limitReached = useProjectLimitReached(project.id, crossProjectMatters && !isTeamMember)
 
   const handleApply = () => {
     if (isGuest) return onBlocked('guest')
@@ -106,21 +79,38 @@ export function ProjectActionPanel({
   const projectStatus = <ProjectPublicStatusLabel status={publicStatus} variant="panel" />
 
   const center = (() => {
+    /* ── Владелец проекта ────────────────────────────────────────────── */
+    if (isOwner) {
+      if (isRecruitmentPhase) {
+        return (
+          <FloatingPanel.Action tone="violet" onClick={() => void navigate(ROUTES.MANAGE.TEAMS)}>
+            Управление командой
+          </FloatingPanel.Action>
+        )
+      }
+      if (publicStatus === 'InProgress') {
+        return (
+          <FloatingPanel.Action tone="green" onClick={() => void navigate(ROUTES.MANAGE.GRADES)}>
+            Оценить команду
+          </FloatingPanel.Action>
+        )
+      }
+      return projectStatus
+    }
+
     /* ── Фазы проекта ────────────────────────────────────────────────── */
 
     if (publicStatus === 'Completed' || publicStatus === 'Archived') {
-      if (!isMember) return projectStatus
-      return hasReview ? (
-        <FloatingPanel.Action tone="muted">Отзыв оставлен</FloatingPanel.Action>
-      ) : (
-        <FloatingPanel.Action tone="filled" onClick={onLeaveReview}>
-          Оставить отзыв
+      if (!isTeamMember) return projectStatus
+      return (
+        <FloatingPanel.Action tone="green" onClick={onShowPoints}>
+          Смотреть баллы
         </FloatingPanel.Action>
       )
     }
 
     if (publicStatus === 'InProgress') {
-      return isMember ? (
+      return isTeamMember ? (
         <FloatingPanel.Action tone="green" onClick={onShowPoints}>
           Смотреть баллы
         </FloatingPanel.Action>
@@ -129,13 +119,10 @@ export function ProjectActionPanel({
       )
     }
 
-    // Отклонён модератором, не реализован, на модерации, на доработке —
-    // откликаться некуда, показываем сквозной статус проекта.
     if (!isRecruitmentPhase) return projectStatus
 
     /* ── Личные состояния внутри набора ──────────────────────────────── */
 
-    // Хоть одна заявка без ответа — даже если остальные уже приняли.
     if (hasPending) {
       return (
         <FloatingPanel.Applied actionText="Посмотреть" onAction={onOpenApplications}>
@@ -144,20 +131,12 @@ export function ProjectActionPanel({
       )
     }
 
-    if (isMember) {
-      return canTakeMore ? (
-        <FloatingPanel.Applied actionText="Выбрать ещё" tone="outline" onAction={handleApply}>
-          Вы в команде
-        </FloatingPanel.Applied>
-      ) : (
-        <FloatingPanel.Note>Вы в команде</FloatingPanel.Note>
-      )
+    if (isTeamMember) {
+      return <FloatingPanel.Note>Вы в команде</FloatingPanel.Note>
     }
 
-    // Взяли в другой проект — второй параллельно вести нельзя.
     if (isInOtherProject) return <FloatingPanel.Note>Вы уже в другом проекте</FloatingPanel.Note>
 
-    // Лимит проектов исчерпан: компетенции показать можно, откликнуться — нет.
     if (limitReached) {
       return (
         <FloatingPanel.Action tone="locked" onClick={onOpenCompetencies}>
@@ -166,12 +145,10 @@ export function ProjectActionPanel({
       )
     }
 
-    // Курс студента не подходит для данного формата проекта
     if (!isCourseEligible && userGrade) {
       return <FloatingPanel.Note>{courseRestrictionText}</FloatingPanel.Note>
     }
 
-    // Мест не осталось — это и есть «Набор завершён».
     if (publicStatus === 'RecruitmentCompleted') return projectStatus
 
     return (
@@ -181,14 +158,10 @@ export function ProjectActionPanel({
     )
   })()
 
-  // Сердце — только пока я никак не связан с проектом. Откликнулся или уже
-  // в команде — вместо него «поделиться» (решение дизайнера).
-  const canFavorite = isRecruitmentPhase && !isMember && myActive.length === 0
+  const canFavorite = isRecruitmentPhase && !isTeamMember && !isOwner && myActive.length === 0
 
   return (
     <FloatingPanel transform={panelTransform} animate={panelAnimate} hidden={panelHidden}>
-      {/* Фолбэк тот же, что у десктопной ссылки на этой странице, — иначе
-          «назад» с телефона и с компьютера уводило бы в разные места. */}
       <FloatingPanel.Back fallback={ROUTES.PROJECTS.RECRUITMENT} />
       {center}
       {canFavorite ? (

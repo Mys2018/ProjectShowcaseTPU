@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLogin } from "../api/mutations";
 import { pkceService } from "./pkce";
+import { clearPrivateQueries } from "./clearPrivateQueries";
 import {
+  getAuthStatus,
   getSwitchableRoles,
   useAuthStatus,
   useAuthStore,
@@ -11,6 +13,7 @@ import {
   type OAuthExchangeParams,
 } from "@/entities/user";
 import { ROUTES } from "@/shared/config";
+import { consumeReturnTo } from "@/shared/lib";
 import { queryClient, recordAuthSuccess, resetRefreshDeadCoolOff } from "@/shared/api";
 
 export const useAuthBootstrap = () => {
@@ -28,22 +31,59 @@ export const useAuthBootstrap = () => {
   const hasOAuthCallback =
     searchParams.has("code") && searchParams.has("state");
 
+  const lastVisibilityCheckRef = useRef(0);
+
   useEffect(() => {
     const handleRefreshed = () => {
       setStatus("authenticated");
     };
 
     const handleUnauthorized = () => {
+      clearPrivateQueries(queryClient);
+      usePreferencesStore.getState().reset();
       setStatus("unauthenticated");
-      queryClient.clear();
+    };
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === "auth:logout_ts" && event.newValue) {
+        clearPrivateQueries(queryClient);
+        usePreferencesStore.getState().reset();
+        setStatus("unauthenticated");
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState !== "visible") return;
+      if (useAuthStore.getState().status !== "authenticated") return;
+      const now = Date.now();
+      if (now - lastVisibilityCheckRef.current < 10_000) return;
+      lastVisibilityCheckRef.current = now;
+
+      void getAuthStatus()
+        .then((res) => {
+          const cachedMe = queryClient.getQueryData<{ id?: string }>(["users", "auth", "me"]);
+          if (cachedMe?.id && String(res.userID) !== String(cachedMe.id)) {
+            clearPrivateQueries(queryClient);
+            void queryClient.invalidateQueries({ queryKey: ["users", "auth", "me"] });
+          }
+        })
+        .catch(() => {
+          clearPrivateQueries(queryClient);
+          usePreferencesStore.getState().reset();
+          setStatus("unauthenticated");
+        });
     };
 
     window.addEventListener("auth:refreshed", handleRefreshed);
     window.addEventListener("auth:unauthorized", handleUnauthorized);
+    window.addEventListener("storage", handleStorage);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       window.removeEventListener("auth:refreshed", handleRefreshed);
       window.removeEventListener("auth:unauthorized", handleUnauthorized);
+      window.removeEventListener("storage", handleStorage);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [setStatus]);
 
@@ -114,7 +154,7 @@ export const useAuthBootstrap = () => {
 
     loginMutation.mutate(callbackParams, {
       onSuccess: () => {
-        navigate(ROUTES.MAIN, { replace: true });
+        navigate(consumeReturnTo() ?? ROUTES.MAIN, { replace: true });
       },
       onError: () => {
         setStatus("unauthenticated");

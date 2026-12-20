@@ -37,7 +37,7 @@ export function MobileHeader() {
     return invites?.applications.filter(item => item.status === 'pending') ?? []
   }, [invites])
 
-  const isAuthenticated = status === 'authenticated' || status === 'loading'
+  const isAuthenticated = status === 'authenticated'
 
   const handleLogoClick = () => {
     if (status == 'authenticated') {

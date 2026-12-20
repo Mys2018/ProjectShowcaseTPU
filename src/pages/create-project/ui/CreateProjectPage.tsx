@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMediaQuery } from 'usehooks-ts';
@@ -10,6 +11,7 @@ import {
   ProjectInfoStep,
   useProjectWizard,
   mapProjectToDraftValues,
+  buildUpdateProjectPayload,
   type CreateProjectFormValues,
 } from '@/features/create-project';
 import {
@@ -24,6 +26,7 @@ import {
   useUpdateProject,
   type CreateProjectRequestType,
   type PrdMeta,
+  type ProjectCardData,
   type ProjectDraftProgress,
 } from '@/entities/project';
 
@@ -33,7 +36,31 @@ import { BackLink } from '@/shared/ui/back-link';
 import { DesktopOnlyStub } from '@/shared/ui/desktop-only-stub';
 import { MOBILE_BREAKPOINT } from '@/shared/lib';
 import { ROUTES } from '@/shared/config';
-import {useMe} from "@/entities/user";
+import { canCreateProjects, useMe } from "@/entities/user";
+
+const getApiErrorCode = (error: unknown): string | undefined => {
+  if (!isAxiosError(error)) return undefined;
+  return (error.response?.data as { code?: string } | undefined)?.code;
+};
+
+const getEditErrorMessage = (error: unknown): string => {
+  const code = getApiErrorCode(error);
+  if (code === 'FORBIDDEN_EDIT_FIELD') {
+    return 'Некоторые изменённые поля недоступны для редактирования вашей ролью. Отмените лишние правки и повторите сохранение.';
+  }
+  if (code === 'INSUFFICIENT_PERMISSIONS' || (isAxiosError(error) && error.response?.status === 403)) {
+    return 'Недостаточно прав для сохранения изменений в этом проекте.';
+  }
+  return 'Не удалось сохранить изменения проекта. Попробуйте ещё раз.';
+};
+
+const getCreateErrorMessage = (error: unknown): string => {
+  const code = getApiErrorCode(error);
+  if (code === 'INSUFFICIENT_PERMISSIONS' || (isAxiosError(error) && error.response?.status === 403)) {
+    return 'Недостаточно прав для создания проекта. Черновик сохранён — обратитесь к администратору.';
+  }
+  return 'Не удалось отправить проект на модерацию. Черновик сохранён — попробуйте ещё раз.';
+};
 
 type PageStep = 'type-select' | 'fill';
 
@@ -53,17 +80,30 @@ interface CreateProjectWizardFormProps {
   }) | null;
   isDraftLoading?: boolean;
   editProjectId?: string | null;
-  editOwnerId?: number | null;
+  editOriginalProject?: ProjectCardData | null;
   editOriginalRoles?: { roleId: string; roleTypeId?: string }[];
+  hasCreatePermission?: boolean;
 }
 
-function CreateProjectWizardForm({ isDraftMode, initialDraft, restoreValues, isDraftLoading, editProjectId, editOwnerId, editOriginalRoles }: CreateProjectWizardFormProps) {
+function CreateProjectWizardForm({
+  isDraftMode,
+  initialDraft,
+  restoreValues,
+  isDraftLoading,
+  editProjectId,
+  editOriginalProject,
+  editOriginalRoles,
+  hasCreatePermission = true,
+}: CreateProjectWizardFormProps) {
   const navigate = useNavigate();
   const initialType = (initialDraft?.type as CreateProjectRequestType) || 'Study';
 
   const [pageStep, setPageStep] = useState<PageStep>(isDraftMode ? 'fill' : 'type-select');
   const [selectedType, setSelectedType] = useState<CreateProjectRequestType>(initialType);
   const [saveStatus, setSaveStatus] = useState<StatusType | 'idle'>('idle');
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitNotice, setSubmitNotice] = useState<string | null>(null);
+  const [savedForResubmit, setSavedForResubmit] = useState(false);
 
   const { mutate: saveDraft } = useSaveDraft();
   const { mutate: deleteDraftMutation } = useDeleteDraft();
@@ -105,37 +145,61 @@ function CreateProjectWizardForm({ isDraftMode, initialDraft, restoreValues, isD
     restoreValues,
     isDraftLoading,
     onSubmit: (values) => {
-      if (editProjectId) {
-        const { meta, ...rest } = values;
-        // RoleUpdateDto: id существующей роли обязателен, иначе бэкенд пытается
-        // создать новую с тем же roleTypeId → уникальный ключ (project, roleType)
-        // нарушается → CONFLICT. Привязываем форму к существующим ролям проекта.
-        const originalRoles = editOriginalRoles ?? [];
-        const updateRoles = values.roles.map((role) => {
-          const originalRole = originalRoles.find((r) => r.roleTypeId === role.roleTypeId);
-          return originalRole ? { ...role, roleId: originalRole.roleId } : role;
-        });
+      setSubmitError(null);
+      if (editProjectId && editOriginalProject) {
+        const resubmitOnly = () => {
+          setProjectStatus({ projectId: editProjectId, status: 'Pending' }, {
+            onSuccess: discardDraftAndLeave,
+            onError: () => {
+              setSavedForResubmit(true);
+              setSubmitNotice('Изменения сохранены.');
+              setSubmitError('Изменения сохранены, но повторная отправка на модерацию не удалась. Нажмите кнопку ещё раз, чтобы отправить сохранённую версию.');
+            },
+          });
+        };
+
+        const patchPayload = buildUpdateProjectPayload(values, editOriginalProject, editOriginalRoles ?? []);
+        if (savedForResubmit || Object.keys(patchPayload).length === 0) {
+          resubmitOnly();
+          return;
+        }
+
         updateProject({
           projectId: editProjectId,
-          payload: {
-            ...rest,
-            roles: updateRoles,
-            ownerId: editOwnerId ?? values.ownerId,
-            title: meta?.title ?? '',
-            description: meta?.description ?? '',
-          },
+          payload: patchPayload,
         }, {
           onSuccess: () => {
-            // Доработка отправлена — возвращаем проект на модерацию.
-            // Только после смены статуса уходим назад, иначе проект
-            // останется в NeedsRework и «потеряется».
-            setProjectStatus({ projectId: editProjectId, status: 'Pending' }, {
-              onSuccess: discardDraftAndLeave,
-            });
+            setSavedForResubmit(true);
+            setSubmitNotice('Изменения сохранены.');
+            resubmitOnly();
+          },
+          onError: (error) => {
+            setSubmitNotice(null);
+            setSubmitError(getEditErrorMessage(error));
           },
         });
       } else {
-        createProject(values, { onSuccess: discardDraftAndLeave });
+        if (!hasCreatePermission) {
+          const draftPayload = toDraftSavePayload(form.state.values, currentStep, highestStep);
+          saveDraft(draftPayload, {
+            onSettled: () => {
+              setSubmitError('Недостаточно прав для создания проекта. Черновик сохранён.');
+            },
+          });
+          return;
+        }
+
+        createProject(values, {
+          onSuccess: discardDraftAndLeave,
+          onError: (error) => {
+            const draftPayload = toDraftSavePayload(form.state.values, currentStep, highestStep);
+            saveDraft(draftPayload, {
+              onSettled: () => {
+                setSubmitError(getCreateErrorMessage(error));
+              },
+            });
+          },
+        });
       }
     },
   });
@@ -198,6 +262,10 @@ function CreateProjectWizardForm({ isDraftMode, initialDraft, restoreValues, isD
     if (pageStep !== 'fill') return;
 
     const subscription = form.store.subscribe(() => {
+      if (savedForResubmit) {
+        setSavedForResubmit(false);
+        setSubmitNotice(null);
+      }
       if (draftDiscardedRef.current) return;
       // Clear previous timer
       if (autoSaveTimerRef.current) {
@@ -388,6 +456,15 @@ function CreateProjectWizardForm({ isDraftMode, initialDraft, restoreValues, isD
             onSubmit={handleSubmit}
             onSaveDraft={handleSaveDraft}
             isEditMode={Boolean(editProjectId)}
+            canSubmit={Boolean(editProjectId) || hasCreatePermission}
+            submitLabel={savedForResubmit && submitError ? 'Отправить повторно' : undefined}
+            submitError={
+              submitError ??
+              (!editProjectId && !hasCreatePermission
+                ? 'У вас нет права на создание проектов. Вы можете сохранить черновик, но отправка на модерацию недоступна.'
+                : null)
+            }
+            submitNotice={submitNotice}
             review={review}
             isReviewLoading={isReviewLoading}
             partners={mappedPartners}
@@ -427,9 +504,12 @@ export function CreateProjectPage() {
     return <CreateProjectSkeleton />;
   }
 
-  const isCurator = me?.roles?.some((role) => role.type === 'Curator');
+  const hasCreatePermission = canCreateProjects(me);
+  const canAccessWizard = Boolean(
+    me?.roles?.some((role) => role.type === 'Curator' || role.type === 'Mentor') || hasCreatePermission
+  );
 
-  if (!isCurator) {
+  if (!canAccessWizard) {
     return null;
   }
 
@@ -471,8 +551,9 @@ export function CreateProjectPage() {
       restoreValues={restoreValues}
       isDraftLoading={editProjectId ? isProjectLoading : isDraftLoading}
       editProjectId={editProjectId}
-      editOwnerId={projectData?.ownerId ?? null}
+      editOriginalProject={projectData ?? null}
       editOriginalRoles={projectData?.roles ?? []}
+      hasCreatePermission={hasCreatePermission}
     />
   );
 }

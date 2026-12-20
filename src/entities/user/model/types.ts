@@ -109,7 +109,7 @@ type Role<T> = {
 }[keyof Required<T>]
 
 export type UserRole = Role<UserDto['roles']>
-export type UserSwitchableRole = Extract<UserRole, { type: 'Student' | 'Curator' | 'Moderator' }>
+export type UserSwitchableRole = Extract<UserRole, { type: 'Student' | 'Curator' | 'Mentor' | 'Moderator' }>
 
 export interface StudentScoreResponse {
   userId: number
