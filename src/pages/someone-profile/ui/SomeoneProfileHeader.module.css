@@ -119,6 +119,7 @@
 
 .linkBlock {
   width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 
@@ -156,6 +157,7 @@
 
 .linkList {
   display: flex;
+  min-width: 0;
   gap: 8px
 }
 
@@ -184,6 +186,7 @@
 
 .body p {
   font: var(--OS-14-550);
+  line-height: 1.4;
   color: var(--color-brand-black);
   white-space: nowrap;
   overflow: hidden;

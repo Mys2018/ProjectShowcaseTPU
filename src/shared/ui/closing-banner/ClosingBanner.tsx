@@ -49,7 +49,7 @@ export const ClosingBanner = ({title, backgroundClass, description,  isBannerVis
 
   return (
     isBannerVisible && <div className={clsx(styles.banner,backgroundClass ) }>
-      <button className={styles.closeButton} onClick={setIsBannerVisible}>
+      <button type="button" className={styles.closeButton} aria-label="Закрыть баннер" onClick={setIsBannerVisible}>
         <CrossIcon />
       </button>
 
@@ -63,7 +63,7 @@ export const ClosingBanner = ({title, backgroundClass, description,  isBannerVis
       </div>
 
       {
-        greenClickableLabelFun && greenClickableLabelText && <button className={styles.greenLabel} onClick={greenClickableLabelFun}>
+        greenClickableLabelFun && greenClickableLabelText && <button type="button" className={styles.greenLabel} onClick={greenClickableLabelFun}>
           {greenClickableLabelText}
         </button>
       }

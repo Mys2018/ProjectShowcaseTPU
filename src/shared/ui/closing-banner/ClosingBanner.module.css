@@ -23,6 +23,12 @@
     height: 16px;
 
     color: var(--color-gray-400);
+    cursor: pointer;
+    transition: color 0.15s ease;
+
+    &:hover {
+      color: var(--color-gray-600);
+    }
 
     & svg {
       width: 100%;

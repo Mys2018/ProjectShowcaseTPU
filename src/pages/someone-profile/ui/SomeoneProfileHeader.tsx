@@ -116,7 +116,7 @@ export function SomeoneProfileHeader({user, links, highlight }: SomeoneProfileHe
                   >
                     <div className={styles.body}>
                       {getLogo(type as linkType)}
-                      <p className={type === 'element' ? styles.tpu : ''}>
+                      <p className={type === 'element' ? styles.tpu : ''} title={link}>
                         {link}
                       </p>
                     </div>

@@ -1,18 +1,21 @@
-import { useState } from "react";
 import styles from './CuratorWidget.module.css';
 import { CuratorProjectCard, DraftProjectCard } from '@/features/platform-project-cards';
 import { useProjectDraft } from '@/entities/project';
 import { isActiveParticipatingProject, useCuratedProjects } from "@/entities/project";
+import { useMe } from "@/entities/user";
 import { ProjectSkeleton } from "@/shared/ui/skeleton";
 import GradingReminder from '@/shared/assets/3d/Grading_Reminder.webp';
 import { ClosingBanner } from "@/shared/ui/closing-banner";
+import { useDismissibleBanner } from "@/shared/lib";
 import { useModalStore } from "@/shared/model";
 
 export const CuratorWidget = () => {
 
+  const { data: user } = useMe()
   const { data: draft, isLoading: draftProjectLoading } = useProjectDraft()
   const { data: curatorData, isLoading: curatedProjectLoading } = useCuratedProjects({ limit: 100 })
-  const [isBannerVisible, setIsBannerVisible] = useState<boolean>(true)
+  const gradingBannerKey = user?.id ? `banner:curator-grading-reminder:dismissed:${user.id}` : null
+  const { isVisible: isBannerVisible, dismiss: dismissBanner } = useDismissibleBanner(gradingBannerKey)
   const openModal = useModalStore((state) => state.openModal)
 
   // Архив / NotImplemented / Completed / Rejected — только в истории, не в активных.
@@ -26,7 +29,7 @@ export const CuratorWidget = () => {
         title={'Не забывайте оценивать работу команды'}
         description={'Каждую неделю отмечайте результаты участников проекта. Если оценки не будут выставлены до конца спринта, оценивание проекта будет временно заблокировано.'}
         isBannerVisible={isBannerVisible}
-        setIsBannerVisible={() => setIsBannerVisible(false)}
+        setIsBannerVisible={dismissBanner}
         image={GradingReminder}
         greenClickableLabelFun={() => openModal('GRADING_INFO')}
         greenClickableLabelText={'Узнать подробнее'}
