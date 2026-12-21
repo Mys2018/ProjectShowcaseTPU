@@ -46,7 +46,7 @@ export function MyPlatformPage() {
           // title: activeProject.meta?.title || 'УИРС',
           title: 'УИРС',
           currentProgress: activeProjectHours,
-          maxProgress: 36
+          maxProgress: 100
         }
       ]
     : []

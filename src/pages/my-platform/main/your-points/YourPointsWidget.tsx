@@ -42,13 +42,13 @@ export const YourPointsWidget = ({ disciplines, isDisciplinesLoading, tpuPoints,
                       <span
                         className={styles.progressFill}
                         style={{
-                          width: `${Math.min(100, Math.max(0, (discipline.currentProgress / (discipline.maxProgress || 36)) * 100))}%`
+                          width: `${Math.min(100, Math.max(0, (discipline.currentProgress / (discipline.maxProgress || 100)) * 100))}%`
                         }}
                       />
                     </div>
                     <span className={styles.progressText}>
                       {`${discipline.currentProgress}/${discipline.maxProgress} `}
-                      <span className={styles.pointsText}>ч.</span>
+                      <span className={styles.pointsText}>бал.</span>
                     </span>
                   </div>
                 </li>
